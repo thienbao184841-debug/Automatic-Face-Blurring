@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Lambda build artifacts
+*.zip
+src/**/package/
+layers/build/
+
+# Terraform
+iac/.terraform/
+iac/.terraform.lock.hcl
+iac/*.tfstate
+iac/*.tfstate.*
+iac/*.tfvars
+!iac/terraform.tfvars.example
+iac/crash.log
+
+# AWS & Secrets (NEVER commit credentials!)
+.env
+.env.*
+.aws/
+credentials
+*secret*
+*.pem
+*.key
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
