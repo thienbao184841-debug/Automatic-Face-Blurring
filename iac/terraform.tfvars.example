@@ -1,8 +1,0 @@
-# Copy file này thành terraform.tfvars và điền thông tin của bạn
-# Lưu ý: terraform.tfvars đã được đưa vào .gitignore để không lộ Account ID / thông tin cá nhân
-
-aws_region    = "us-east-1"
-project_name  = "Automatic-Face-Blurring"
-owner         = "ThienBao"
-bucket_suffix = "thienbao-2026"
-lab_role_arn  = "arn:aws:iam::123456789012:role/LabRole"

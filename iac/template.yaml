@@ -1,0 +1,81 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Automatic Face & License Plate Blurring Pipeline on AWS (Phase 1 - Week 1 Foundation).
+  Compliant with AWS Academy Learner Lab constraints (us-east-1/us-west-2, LabRole only, Project/Owner tags).
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: Automatic-Face-Blurring
+    Description: Ten du an dung de gan tag Project
+
+  Owner:
+    Type: String
+    Default: ThienBao-24110162
+    Description: Ten sinh vien / MSSV dung de gan tag Owner
+
+  BucketSuffix:
+    Type: String
+    Default: 24110162-2026
+    AllowedPattern: "^[a-z0-9-]+$"
+    ConstraintDescription: Chi duoc chua chu thuong (a-z), so (0-9) va dau gach ngang (-).
+    Description: Hau to de ten S3 bucket la duy nhat toan cau
+
+  LabRoleArn:
+    Type: String
+    AllowedPattern: "^arn:aws:iam::[0-9]{12}:role/LabRole$"
+    ConstraintDescription: Phai su dung LabRole co san cua AWS Learner Lab.
+    Description: ARN cua LabRole co san (khong tu tao IAM Role moi)
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "face-blurring-media-${BucketSuffix}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: CleanupTempAndIncompleteUploads
+            Status: Enabled
+            Prefix: temp/
+            ExpirationInDays: 1
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+Outputs:
+  AwsAccountId:
+    Description: AWS Account ID dang trien khai
+    Value: !Ref AWS::AccountId
+
+  AwsRegion:
+    Description: AWS Region dang trien khai
+    Value: !Ref AWS::Region
+
+  MediaBucketName:
+    Description: Ten S3 bucket chinh luu tru anh/video
+    Value: !Ref MediaBucket
+
+  MediaBucketArn:
+    Description: ARN cua S3 bucket chinh
+    Value: !GetAtt MediaBucket.Arn
+
+  LabRoleArn:
+    Description: ARN cua LabRole dung cho Lambda va Step Functions
+    Value: !Ref LabRoleArn

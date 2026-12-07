@@ -1,0 +1,146 @@
+[
+  {
+    "filename": "images/img_01_face_single.jpg",
+    "scenario": "1 khuôn mặt rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chris_Cassidy_-_Official_NASA_Astronaut_Portrait_in_EMU.jpg",
+    "license": "Public domain",
+    "size": "1024x1280",
+    "note": "Kiểm tra cơ bản DetectFaces"
+  },
+  {
+    "filename": "images/img_02_face_single.jpg",
+    "scenario": "1 khuôn mặt rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bangladeshi_four_years_old_girl_smiling_(01).jpg",
+    "license": "CC BY-SA 4.0",
+    "size": "1280x1280",
+    "note": "Kiểm tra cơ bản DetectFaces"
+  },
+  {
+    "filename": "images/img_03_face_single.jpg",
+    "scenario": "1 khuôn mặt rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chris_Cassidy_-_Official_NASA_Astronaut_Portrait_in_EMU_(cropped).jpg",
+    "license": "Public domain",
+    "size": "1024x1235",
+    "note": "Kiểm tra cơ bản DetectFaces"
+  },
+  {
+    "filename": "images/img_04_face_single.jpg",
+    "scenario": "1 khuôn mặt rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Frank_Borman_NASA_Portrait_(S64-31455).jpg",
+    "license": "Public domain",
+    "size": "1024x1279",
+    "note": "Kiểm tra cơ bản DetectFaces"
+  },
+  {
+    "filename": "images/img_05_face_group.jpg",
+    "scenario": "Nhiều khuôn mặt",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Expedition_37_in-flight_crew_portrait_(3)_with_Expedition_38_crew.jpg",
+    "license": "Public domain",
+    "size": "1280x850",
+    "note": "Kiểm tra làm mờ đồng loạt nhiều mặt"
+  },
+  {
+    "filename": "images/img_06_face_group.jpg",
+    "scenario": "Nhiều khuôn mặt",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Expedition_49_Press_Conference_(NHQ201609020019).jpg",
+    "license": "Public domain",
+    "size": "1280x752",
+    "note": "Kiểm tra làm mờ đồng loạt nhiều mặt"
+  },
+  {
+    "filename": "images/img_07_face_group.jpg",
+    "scenario": "Nhiều khuôn mặt",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Expedition_68_Press_Conference_(NHQ202209200023).jpg",
+    "license": "Public domain",
+    "size": "1280x638",
+    "note": "Kiểm tra làm mờ đồng loạt nhiều mặt"
+  },
+  {
+    "filename": "images/img_08_face_group.jpg",
+    "scenario": "Nhiều khuôn mặt",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Grinning_law_enforcement_explorer_wears_a_vest.jpg",
+    "license": "Public domain",
+    "size": "1280x852",
+    "note": "Kiểm tra làm mờ đồng loạt nhiều mặt"
+  },
+  {
+    "filename": "images/img_09_plate_car.jpg",
+    "scenario": "Xe có biển số rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:1957_Morgan_Plus_4_rear_(5967278330).jpg",
+    "license": "CC BY 2.0",
+    "size": "1280x960",
+    "note": "Kiểm tra DetectText + lọc biển số xe"
+  },
+  {
+    "filename": "images/img_10_plate_car.jpg",
+    "scenario": "Xe có biển số rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:1967_Ferrari_P3slash4_rear_view,_Glickenhaus_(Lime_Rock).jpg",
+    "license": "CC BY-SA 3.0",
+    "size": "1280x824",
+    "note": "Kiểm tra DetectText + lọc biển số xe"
+  },
+  {
+    "filename": "images/img_11_plate_car.jpg",
+    "scenario": "Xe có biển số rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:1967_Ferrari_P3slash4_rear_view,_Glickenhaus_(Lime_Rock)_(cropped).jpg",
+    "license": "CC BY-SA 3.0",
+    "size": "1280x594",
+    "note": "Kiểm tra DetectText + lọc biển số xe"
+  },
+  {
+    "filename": "images/img_12_plate_car.jpg",
+    "scenario": "Xe có biển số rõ",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Brand_new_UPS_Package_Car_-_Rear_(6348635687).jpg",
+    "license": "CC BY-SA 2.0",
+    "size": "1280x2140",
+    "note": "Kiểm tra DetectText + lọc biển số xe"
+  },
+  {
+    "filename": "images/img_13_street_mixed.jpg",
+    "scenario": "Người và xe trên phố",
+    "source_url": "https://commons.wikimedia.org/wiki/File:180th_Street%E2%80%93Bronx_Park;_IRT_WPR_Site-3.jpg",
+    "license": "CC BY-SA 4.0",
+    "size": "1280x960",
+    "note": "Kiểm tra kết hợp khuôn mặt & biển số"
+  },
+  {
+    "filename": "images/img_14_street_mixed.jpg",
+    "scenario": "Người và xe trên phố",
+    "source_url": "https://commons.wikimedia.org/wiki/File:180th_Street%E2%80%93Bronx_Park;_IRT_WPR_Site-5.jpg",
+    "license": "CC BY-SA 4.0",
+    "size": "1280x960",
+    "note": "Kiểm tra kết hợp khuôn mặt & biển số"
+  },
+  {
+    "filename": "images/img_15_street_mixed.jpg",
+    "scenario": "Người và xe trên phố",
+    "source_url": "https://commons.wikimedia.org/wiki/File:180th_Street%E2%80%93Bronx_Park;_IRT_WPR_Site-6.jpg",
+    "license": "CC BY-SA 4.0",
+    "size": "1280x960",
+    "note": "Kiểm tra kết hợp khuôn mặt & biển số"
+  },
+  {
+    "filename": "images/img_16_edge_no_target.jpg",
+    "scenario": "Không có mặt/biển số",
+    "source_url": "https://commons.wikimedia.org/wiki/File:002_Wild_Alpine_Ibex_Swiss_Alps_and_Creux_du_Van_Photo_by_Giles_Laurent.jpg",
+    "license": "CC BY-SA 4.0",
+    "size": "1280x853",
+    "note": "Edge case: không làm mờ nhầm"
+  },
+  {
+    "filename": "images/img_17_edge_no_target.jpg",
+    "scenario": "Không có mặt/biển số",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Altm%C3%BCnster_-_Cloudy_sunset_panorama.jpg",
+    "license": "CC BY 2.0",
+    "size": "1280x312",
+    "note": "Edge case: không làm mờ nhầm"
+  },
+  {
+    "filename": "images/img_18_edge_no_target.jpg",
+    "scenario": "Không có mặt/biển số",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Altm%C3%BCnster_-_Pink_mountain_sunset.jpg",
+    "license": "CC0",
+    "size": "1280x823",
+    "note": "Edge case: không làm mờ nhầm"
+  }
+]

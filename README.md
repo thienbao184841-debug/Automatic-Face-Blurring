@@ -2,84 +2,66 @@
 
 > **Môn học:** Điện toán Đám mây – Đợt 2, HK1 2026–2027  
 > **GVHD:** Huỳnh Xuân Phụng  
-> **Phạm vi:** Phase 1 (4 tuần) – Hệ thống tự động nhận diện và làm mờ khuôn mặt, biển số xe trong ảnh/video trên AWS Learner Lab.
+> **Sinh viên thực hiện:** Thiện Bảo – MSSV `24110162` (Nhóm 1 sinh viên)  
+> **Phạm vi:** Phase 1 (4 tuần) – Hệ thống tự động nhận diện và làm mờ khuôn mặt, biển số xe trong ảnh/video trên AWS Academy Learner Lab.
 
 ---
 
-## 1. Giới thiệu bài toán
-Hệ thống xây dựng một pipeline tự động trên AWS giúp bảo vệ quyền riêng tư trước khi xuất bản hình ảnh và video:
-- Khi người dùng tải ảnh (`.jpg`, `.png`) hoặc video (`.mp4`) lên **Amazon S3**, hệ thống tự động kích hoạt quy trình xử lý qua **AWS Step Functions**.
-- Sử dụng **Amazon Rekognition** (`DetectFaces`, `DetectText`, kết hợp `DetectLabels`) để nhận diện khuôn mặt và biển số xe.
-- Làm mờ tự động bằng **Pillow / OpenCV** (ảnh) và **FFmpeg** (tách/ghép khung hình video), sau đó xuất file kết quả kèm metadata JSON.
-- Cung cấp giao diện **so sánh Trước / Sau (Before / After)** sử dụng **S3 Presigned URL** an toàn.
+## 1. Kiến trúc hệ thống (Serverless-First)
 
----
+![AWS Architecture Diagram](./architecture/diagram.png)
 
-## 2. Kiến trúc hệ thống (Serverless-First)
-- **Lưu trữ:** Amazon S3 (`input/`, `output/`, `metadata/`), bật Block Public Access & SSE-S3.
+- **Lưu trữ:** Amazon S3 (`input/`, `output/`, `metadata/`, `temp/`), bật Block Public Access, mã hóa SSE-S3 (`AES256`) và Lifecycle tự động dọn `temp/` sau 1 ngày.
 - **Điều phối:** AWS Step Functions (`Validate & Route` → `Choice` → nhánh Image / Video → `Retry` & `Catch`).
-- **Xử lý:** AWS Lambda (Python 3.10+, Pillow/OpenCV, FFmpeg) + Amazon Rekognition.
+- **Xử lý:** AWS Lambda (Python 3.10+, Pillow/OpenCV, FFmpeg) + Amazon Rekognition (`DetectFaces`, `DetectText`, kết hợp `DetectLabels`).
+- **So sánh Before / After:** Giao diện web tĩnh đọc ảnh/video an toàn qua **S3 Presigned URL** (hết hạn sau 15 phút).
 - **Giám sát:** Amazon CloudWatch Logs, Dashboard & Alarm.
-- **Tự động hóa (IaC):** Terraform (`iac/`), tự động gắn tag `Project` và `Owner` cho toàn bộ tài nguyên.
-- **Tuân thủ AWS Learner Lab:** Chỉ dùng region `us-east-1`, chỉ dùng `LabRole` có sẵn (không tạo IAM User/Role mới).
+- **Tự động hóa (IaC):** **AWS CloudFormation** (`iac/template.yaml`), tương thích 100% với chính sách SCP của AWS Learner Lab, tự động gắn tag `Project` và `Owner`.
+- **Tuân thủ AWS Learner Lab:** Region `us-east-1`, chỉ sử dụng `LabRole` có sẵn (không tạo IAM User/Role mới).
 
 Chi tiết ràng buộc xem tại [constraints.md](./constraints.md) và kế hoạch 4 tuần tại [plan.md](./plan.md).
 
 ---
 
-## 3. Cấu trúc thư mục
+## 2. Cấu trúc thư mục
 ```text
 .
-├── architecture/       # Sơ đồ kiến trúc hệ thống (.drawio, .png)
+├── architecture/       # Sơ đồ kiến trúc (.drawio, .png)
 ├── docs/
 │   ├── worklog/        # Nhật ký công việc hàng tuần (Tuần 1–4)
-│   └── ai_usage.md     # Khai báo minh bạch phần có AI hỗ trợ
+│   ├── ai_usage.md     # Khai báo minh bạch phần có AI hỗ trợ
+│   └── week1_tech_notes.md
 ├── evidence/           # Ảnh chụp minh chứng AWS Console/CLI (Account ID, Region, Time)
-├── iac/                # Mã nguồn hạ tầng Terraform (S3, Lambda, Step Functions, CloudWatch)
-├── scripts/            # Script hỗ trợ test, benchmark và dọn dẹp tài nguyên
-├── src/
-│   ├── trigger/        # Lambda kích hoạt Step Functions từ S3 Event
-│   ├── router/         # Lambda kiểm tra định dạng & phân loại Ảnh/Video
-│   ├── image_processor/# Lambda làm mờ khuôn mặt & biển số cho Ảnh
-│   ├── video_processor/# Lambda tách frame bằng FFmpeg & làm mờ Video
-│   └── api_viewer/     # Lambda tạo Presigned URL cho giao diện Before/After
-├── test_data/          # Dữ liệu mẫu công khai / có sự đồng ý + DATA_SOURCES.md
-└── web/                # Giao diện so sánh Before/After (HTML/CSS/JS)
+├── iac/                # AWS CloudFormation template.yaml + deploy.ps1 / destroy.ps1
+├── scripts/            # Script vẽ sơ đồ, tải bộ test data, benchmark
+├── src/                # Mã nguồn các AWS Lambda functions (Tuần 2–3)
+├── test_data/          # 18 ảnh + 2 video public hợp pháp kèm DATA_SOURCES.md
+└── web/                # Giao diện so sánh Before/After (Tuần 3)
 ```
 
 ---
 
-## 4. Hướng dẫn triển khai nhanh (IaC – Terraform)
+## 3. Hướng dẫn triển khai nhanh (IaC – AWS CloudFormation)
 
-### Yêu cầu cài đặt trên máy
+### Yêu cầu cài đặt
 - Python 3.10+
 - AWS CLI v2
-- Terraform 1.6+
 
-### Các bước triển khai nền tảng (Tuần 1)
-1. Khởi động **AWS Learner Lab**, mở mục **AWS Details** → **AWS CLI** và copy thông tin phiên (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) vào PowerShell.
-2. Sao chép file biến mẫu:
+### Triển khai hạ tầng
+1. Khởi động **AWS Academy Learner Lab** → bấm **AWS Details** → **AWS CLI (Show)** và dán vào `~/.aws/credentials`.
+2. Chạy script triển khai (tự động nhận `Account ID`, gắn `LabRole`, gắn tags `Project`/`Owner`, tạo S3 bucket và các thư mục `input/`, `output/`, `metadata/`, `temp/`):
    ```powershell
-   Copy-Item iac/terraform.tfvars.example iac/terraform.tfvars
+   .\iac\deploy.ps1
    ```
-3. Điền `account_id`, `owner`, và `bucket_suffix` (để tên S3 bucket là duy nhất toàn cầu) vào `iac/terraform.tfvars`.
-4. Triển khai hạ tầng:
+3. Dọn dẹp toàn bộ tài nguyên khi kết thúc phiên / cuối kỳ:
    ```powershell
-   cd iac
-   terraform init
-   terraform plan
-   terraform apply
-   ```
-5. Dọn dẹp tài nguyên sau khi kết thúc phiên (khi cần xóa toàn bộ):
-   ```powershell
-   terraform destroy
+   .\iac\destroy.ps1
    ```
 
 ---
 
-## 5. Tài liệu dự án
-- [project.md](./project.md): Mô tả đề bài gốc từ giảng viên.
-- [constraints.md](./constraints.md): Checklist các ràng buộc bắt buộc.
-- [plan.md](./plan.md): Kế hoạch thực hiện chi tiết 4 tuần.
-- [docs/ai_usage.md](./docs/ai_usage.md): Khai báo sử dụng công cụ AI.
-- [test_data/DATA_SOURCES.md](./test_data/DATA_SOURCES.md): Nguồn và bản quyền dữ liệu thử nghiệm.
+## 4. Tiến độ thực hiện
+- [x] **Tuần 1:** Nghiên cứu dịch vụ, vẽ sơ đồ kiến trúc, kết nối AWS Learner Lab (`Account 981887418173`, `us-east-1`, `LabRole`), triển khai S3 Foundation bằng CloudFormation + tags, thu thập 18 ảnh & 2 video public hợp pháp, chụp 5 ảnh minh chứng Console.
+- [ ] **Tuần 2:** Hiện thực & kiểm thử lõi xử lý ảnh (`DetectFaces`/`DetectText` + Pillow/OpenCV) và video (`FFmpeg`) trên AWS Lambda.
+- [ ] **Tuần 3:** Tích hợp Step Functions, giao diện so sánh Before/After, CloudWatch Dashboard & Alarm, hoàn thiện IaC.
+- [ ] **Tuần 4:** Kiểm thử tổng thể, benchmark & tối ưu chi phí, viết báo cáo, quay video demo ≤ 10 phút, dọn sạch tài nguyên.
