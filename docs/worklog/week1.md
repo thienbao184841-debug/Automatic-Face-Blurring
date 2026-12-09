@@ -1,7 +1,7 @@
 # Worklog Tuần 1
 
 - **Đề tài:** Automatic Face Blurring to Protect Privacy in Images/Video (Phase 1)
-- **Sinh viên thực hiện:** Thiện Bảo – MSSV `24110162` (`24110162@student.hcmute.edu.vn`)
+- **Sinh viên thực hiện:** Trần Thiên Bảo – MSSV `24110162` (`24110162@student.hcmute.edu.vn`)
 - **Vai trò:** Thiết kế kiến trúc, cấu hình AWS Learner Lab, IaC CloudFormation, thu thập dữ liệu test & minh chứng (Solo)
 - **Tuần thực hiện:** Tuần 1 (06/12/2026 – 07/12/2026)
 - **Tổng số giờ thực tế:** 9.5 giờ *(Đạt yêu cầu ≥ 8 giờ/tuần)*

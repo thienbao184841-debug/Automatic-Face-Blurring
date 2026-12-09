@@ -2,7 +2,7 @@
 
 > **Môn học:** Điện toán Đám mây – Đợt 2, HK1 2026–2027  
 > **GVHD:** Huỳnh Xuân Phụng  
-> **Sinh viên thực hiện:** Thiện Bảo – MSSV `24110162` (Nhóm 1 sinh viên)  
+> **Sinh viên thực hiện:** Trần Thiên Bảo – MSSV `24110162` (Nhóm 1 sinh viên)  
 > **Phạm vi:** Phase 1 (4 tuần) – Hệ thống tự động nhận diện và làm mờ khuôn mặt, biển số xe trong ảnh/video trên AWS Academy Learner Lab.
 
 ---
