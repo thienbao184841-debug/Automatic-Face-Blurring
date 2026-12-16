@@ -27,9 +27,9 @@ if ($LASTEXITCODE -ne 0 -or -not $AccountId) {
 $LabRoleArn = "arn:aws:iam::${AccountId}:role/LabRole"
 Write-Host "Account=$AccountId | Region=$Region | Stack=$StackName | Bucket=$BucketName" -ForegroundColor Cyan
 
-# Step 1: Build Lambda Layer (Pillow) and Lambda code zip
+# Step 1: Build Lambda Layers (Pillow + FFmpeg) and Lambda code zips (Image + Video)
 if (-not $SkipBuild) {
-    Write-Host "`n[1/4] Building Week 2 Lambda artifacts..." -ForegroundColor Cyan
+    Write-Host "`n[1/4] Building Week 2 Lambda artifacts (Image + Video)..." -ForegroundColor Cyan
     python (Join-Path $RepoRoot "scripts\build_week2_artifacts.py")
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Build artifacts that bai!"
@@ -37,24 +37,45 @@ if (-not $SkipBuild) {
     }
 }
 
-$LayerZip = Join-Path $BuildDir "pillow-layer.zip"
-$CodeZip = Join-Path $BuildDir "image-processor.zip"
-if (-not (Test-Path $LayerZip) -or -not (Test-Path $CodeZip)) {
-    Write-Error "Khong tim thay build/pillow-layer.zip hoac build/image-processor.zip. Hay chay khong co -SkipBuild."
-    exit 1
+$PillowLayerZip = Join-Path $BuildDir "pillow-layer.zip"
+$FfmpegLayerZip = Join-Path $BuildDir "ffmpeg-layer.zip"
+$ImageCodeZip   = Join-Path $BuildDir "image-processor.zip"
+$VideoCodeZip   = Join-Path $BuildDir "video-processor.zip"
+
+foreach ($f in @($PillowLayerZip, $FfmpegLayerZip, $ImageCodeZip, $VideoCodeZip)) {
+    if (-not (Test-Path $f)) {
+        Write-Error "Khong tim thay artifact '$f'. Hay chay khong co -SkipBuild."
+        exit 1
+    }
 }
 
-$LayerHash = (Get-FileHash -Path $LayerZip -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
-$CodeHash = (Get-FileHash -Path $CodeZip -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
-$Timestamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
+$PillowHash = (Get-FileHash -Path $PillowLayerZip -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
+$FfmpegHash = (Get-FileHash -Path $FfmpegLayerZip -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
+$ImageHash  = (Get-FileHash -Path $ImageCodeZip   -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
+$VideoHash  = (Get-FileHash -Path $VideoCodeZip   -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
+$Timestamp  = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
 
-$LayerS3Key = "artifacts/pillow-layer-$LayerHash.zip"
-$CodeS3Key = "artifacts/image-processor-$CodeHash-$Timestamp.zip"
+$LayerS3Key       = "artifacts/pillow-layer-$PillowHash.zip"
+$FfmpegLayerS3Key = "artifacts/ffmpeg-layer-$FfmpegHash.zip"
+$CodeS3Key        = "artifacts/image-processor-$ImageHash-$Timestamp.zip"
+$VideoCodeS3Key   = "artifacts/video-processor-$VideoHash-$Timestamp.zip"
+
+# Helper: check S3 bucket/object existence safely under PowerShell 5.1 with ErrorActionPreference=Stop
+function Test-AwsCliSuccess {
+    param([scriptblock]$Command)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $Command 2>$null | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
 
 # Step 2: Bootstrap S3 bucket first if deploying into a brand-new environment
 Write-Host "`n[2/4] Checking S3 bucket '$BucketName'..." -ForegroundColor Cyan
-aws s3api head-bucket --bucket $BucketName --region $Region 2>$null
-if ($LASTEXITCODE -ne 0) {
+if (-not (Test-AwsCliSuccess { aws s3api head-bucket --bucket $BucketName --region $Region })) {
     Write-Host "Bucket chua ton tai -> trien khai S3 foundation truoc..." -ForegroundColor Yellow
     aws cloudformation deploy `
         --region $Region `
@@ -68,6 +89,8 @@ if ($LASTEXITCODE -ne 0) {
             LabRoleArn=$LabRoleArn `
             LayerS3Key="" `
             CodeS3Key="" `
+            FfmpegLayerS3Key="" `
+            VideoCodeS3Key="" `
         --tags `
             Project=$ProjectName `
             Owner=$Owner `
@@ -80,17 +103,34 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
-# Step 3: Upload artifacts to s3://<bucket>/artifacts/
+# Step 3: Upload artifacts to s3://<bucket>/artifacts/ (skip unchanged hashed layers)
 Write-Host "`n[3/4] Uploading Lambda artifacts to s3://$BucketName/artifacts/ ..." -ForegroundColor Cyan
-Write-Host "  Layer -> s3://$BucketName/$LayerS3Key"
-aws s3 cp $LayerZip "s3://$BucketName/$LayerS3Key" --region $Region --sse AES256
+
+if (Test-AwsCliSuccess { aws s3api head-object --bucket $BucketName --key $LayerS3Key --region $Region }) {
+    Write-Host "  Pillow Layer unchanged -> reusing s3://$BucketName/$LayerS3Key"
+} else {
+    Write-Host "  Pillow Layer -> s3://$BucketName/$LayerS3Key"
+    aws s3 cp $PillowLayerZip "s3://$BucketName/$LayerS3Key" --region $Region --sse AES256
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+if (Test-AwsCliSuccess { aws s3api head-object --bucket $BucketName --key $FfmpegLayerS3Key --region $Region }) {
+    Write-Host "  FFmpeg Layer unchanged -> reusing s3://$BucketName/$FfmpegLayerS3Key"
+} else {
+    Write-Host "  FFmpeg Layer -> s3://$BucketName/$FfmpegLayerS3Key"
+    aws s3 cp $FfmpegLayerZip "s3://$BucketName/$FfmpegLayerS3Key" --region $Region --sse AES256
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+Write-Host "  Image Code   -> s3://$BucketName/$CodeS3Key"
+aws s3 cp $ImageCodeZip "s3://$BucketName/$CodeS3Key" --region $Region --sse AES256
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "  Code  -> s3://$BucketName/$CodeS3Key"
-aws s3 cp $CodeZip "s3://$BucketName/$CodeS3Key" --region $Region --sse AES256
+Write-Host "  Video Code   -> s3://$BucketName/$VideoCodeS3Key"
+aws s3 cp $VideoCodeZip "s3://$BucketName/$VideoCodeS3Key" --region $Region --sse AES256
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# Step 4: Deploy full CloudFormation stack (S3 + PillowLayer + LogGroup + ImageProcessorFunction)
+# Step 4: Deploy full CloudFormation stack
 Write-Host "`n[4/4] Deploying CloudFormation stack '$StackName'..." -ForegroundColor Cyan
 aws cloudformation deploy `
     --region $Region `
@@ -104,6 +144,8 @@ aws cloudformation deploy `
         LabRoleArn=$LabRoleArn `
         LayerS3Key=$LayerS3Key `
         CodeS3Key=$CodeS3Key `
+        FfmpegLayerS3Key=$FfmpegLayerS3Key `
+        VideoCodeS3Key=$VideoCodeS3Key `
     --tags `
         Project=$ProjectName `
         Owner=$Owner `

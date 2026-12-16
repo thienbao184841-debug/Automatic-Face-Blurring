@@ -1,0 +1,301 @@
+{
+  "run_at_utc": "2026-12-16T02:49:43.711653+00:00",
+  "aws_account_id": "981887418173",
+  "aws_region": "us-east-1",
+  "s3_bucket": "face-blurring-media-24110162-2026",
+  "lambda_function": "face-blurring-video-processor",
+  "cloudwatch_log_group": "/aws/lambda/face-blurring-video-processor",
+  "total_videos": 2,
+  "succeeded_videos": 2,
+  "results": [
+    {
+      "status": "SUCCEEDED",
+      "request_id": "afe4ca73-fb99-4cad-8527-d3ca566e39da",
+      "processed_at_utc": "2026-12-16T02:49:09.759316+00:00",
+      "source_bucket": "face-blurring-media-24110162-2026",
+      "source_key": "input/vid_01_faces_conference.mp4",
+      "output_key": "output/vid_01_faces_conference.mp4",
+      "metadata_key": "metadata/vid_01_faces_conference.json",
+      "video_width": 1280,
+      "video_height": 720,
+      "source_fps": 20.0,
+      "duration_sec": 6.0,
+      "has_audio": false,
+      "input_bytes": 2360514,
+      "output_bytes": 1367275,
+      "blur_method": "gaussian",
+      "padding": 0.15,
+      "sample_fps": 2.0,
+      "total_frames": 120,
+      "sampled_keyframes": 13,
+      "blurred_frames": 120,
+      "rekognition_calls_saved_pct": 89.2,
+      "max_faces_per_frame": 9,
+      "max_plates_per_frame": 0,
+      "unique_plate_texts": [],
+      "keyframes": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 10,
+          "timestamp_sec": 0.5,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 20,
+          "timestamp_sec": 1.0,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 30,
+          "timestamp_sec": 1.5,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 40,
+          "timestamp_sec": 2.0,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 50,
+          "timestamp_sec": 2.5,
+          "faces_detected": 9,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 60,
+          "timestamp_sec": 3.0,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 70,
+          "timestamp_sec": 3.5,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 80,
+          "timestamp_sec": 4.0,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 90,
+          "timestamp_sec": 4.5,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 100,
+          "timestamp_sec": 5.0,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 110,
+          "timestamp_sec": 5.5,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 119,
+          "timestamp_sec": 5.95,
+          "faces_detected": 3,
+          "plates_detected": 0,
+          "plate_texts": []
+        }
+      ],
+      "metrics_ms": {
+        "extract_ms": 1908.11,
+        "rekognition_ms": 21376.75,
+        "blur_ms": 2363.34,
+        "encode_ms": 5484.76,
+        "total_ms": 31382.02
+      }
+    },
+    {
+      "status": "SUCCEEDED",
+      "request_id": "8f6fcd7b-a7ce-4747-a591-de7d2dd864f6",
+      "processed_at_utc": "2026-12-16T02:49:43.661222+00:00",
+      "source_bucket": "face-blurring-media-24110162-2026",
+      "source_key": "input/vid_02_cars_plates.mp4",
+      "output_key": "output/vid_02_cars_plates.mp4",
+      "metadata_key": "metadata/vid_02_cars_plates.json",
+      "video_width": 1280,
+      "video_height": 720,
+      "source_fps": 20.0,
+      "duration_sec": 6.0,
+      "has_audio": false,
+      "input_bytes": 2434830,
+      "output_bytes": 1427109,
+      "blur_method": "gaussian",
+      "padding": 0.15,
+      "sample_fps": 2.0,
+      "total_frames": 120,
+      "sampled_keyframes": 13,
+      "blurred_frames": 110,
+      "rekognition_calls_saved_pct": 89.2,
+      "max_faces_per_frame": 0,
+      "max_plates_per_frame": 2,
+      "unique_plate_texts": [
+        "16 AP",
+        "330 P4",
+        "JSP-257",
+        "MO-36"
+      ],
+      "keyframes": [
+        {
+          "frame_index": 0,
+          "timestamp_sec": 0.0,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "16 AP",
+            "JSP-257"
+          ]
+        },
+        {
+          "frame_index": 10,
+          "timestamp_sec": 0.5,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "JSP-257"
+          ]
+        },
+        {
+          "frame_index": 20,
+          "timestamp_sec": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 1,
+          "plate_texts": [
+            "JSP-257"
+          ]
+        },
+        {
+          "frame_index": 30,
+          "timestamp_sec": 1.5,
+          "faces_detected": 0,
+          "plates_detected": 1,
+          "plate_texts": [
+            "JSP-257"
+          ]
+        },
+        {
+          "frame_index": 40,
+          "timestamp_sec": 2.0,
+          "faces_detected": 0,
+          "plates_detected": 1,
+          "plate_texts": [
+            "JSP-257"
+          ]
+        },
+        {
+          "frame_index": 50,
+          "timestamp_sec": 2.5,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "plate_texts": []
+        },
+        {
+          "frame_index": 60,
+          "timestamp_sec": 3.0,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "MO-36",
+            "330 P4"
+          ]
+        },
+        {
+          "frame_index": 70,
+          "timestamp_sec": 3.5,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "330 P4",
+            "MO-36"
+          ]
+        },
+        {
+          "frame_index": 80,
+          "timestamp_sec": 4.0,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "330 P4",
+            "MO-36"
+          ]
+        },
+        {
+          "frame_index": 90,
+          "timestamp_sec": 4.5,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "330 P4",
+            "MO-36"
+          ]
+        },
+        {
+          "frame_index": 100,
+          "timestamp_sec": 5.0,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "MO-36",
+            "330 P4"
+          ]
+        },
+        {
+          "frame_index": 110,
+          "timestamp_sec": 5.5,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "330 P4",
+            "MO-36"
+          ]
+        },
+        {
+          "frame_index": 119,
+          "timestamp_sec": 5.95,
+          "faces_detected": 0,
+          "plates_detected": 2,
+          "plate_texts": [
+            "330 P4",
+            "MO-36"
+          ]
+        }
+      ],
+      "metrics_ms": {
+        "extract_ms": 1643.39,
+        "rekognition_ms": 14588.61,
+        "blur_ms": 1519.95,
+        "encode_ms": 4995.28,
+        "total_ms": 22990.18
+      }
+    }
+  ]
+}
