@@ -92,7 +92,7 @@ Resources:
     Type: AWS::Logs::LogGroup
     Condition: DeployImageProcessor
     Properties:
-      LogGroupName: !Sub "/aws/lambda/${ProjectName}-image-processor"
+      LogGroupName: /aws/lambda/face-blurring-image-processor
       RetentionInDays: 14
       Tags:
         - Key: Project
@@ -109,7 +109,7 @@ Resources:
     Condition: DeployImageProcessor
     DependsOn: ImageProcessorLogGroup
     Properties:
-      FunctionName: !Sub "${ProjectName}-image-processor"
+      FunctionName: face-blurring-image-processor
       Description: Detects faces and license plates via Rekognition and blurs them using Pillow (8% padding)
       Runtime: python3.12
       Architectures:

@@ -301,14 +301,15 @@ def extract_license_plate_detections(
                 break
 
         if matched_plate is not None:
-            # Attach recognized text metadata to existing License Plate box without duplicating
+            # Merge text boxes that belong to the same detected License Plate (including tilted header lines)
+            if float(norm_box["Width"]) <= float(matched_plate["bounding_box"]["Width"]) * 1.25:
+                matched_plate["bounding_box"] = _merge_boxes(
+                    matched_plate["bounding_box"], norm_box
+                )
             if is_license_plate_text(detected_text, allow_numeric_only=True):
                 if not matched_plate.get("text"):
                     matched_plate["text"] = detected_text
                 matched_plate["source"] = "detect_labels+detect_text"
-                matched_plate["bounding_box"] = _merge_boxes(
-                    matched_plate["bounding_box"], norm_box
-                )
             continue
 
         # Not already inside a License Plate box: require plate-like syntax AND vehicle overlap
