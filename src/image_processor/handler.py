@@ -116,7 +116,7 @@ def parse_event_targets(event: Dict[str, Any]) -> List[Dict[str, Any]]:
             targets.append({"bucket": bucket, "key": key})
         return targets
 
-    bucket = event.get("bucket") or os.environ.get("MEDIA_BUCKET")
+    bucket = event.get("bucket") or os.environ.get("BUCKET_NAME") or os.environ.get("MEDIA_BUCKET")
     key = event.get("key")
     if not bucket or not key:
         raise ValueError("Direct invoke payload must include 'bucket' and 'key'.")
