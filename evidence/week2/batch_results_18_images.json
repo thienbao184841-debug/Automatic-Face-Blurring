@@ -1,0 +1,1070 @@
+{
+  "run_at_utc": "2026-12-16T02:37:32.415763+00:00",
+  "aws_account_id": "981887418173",
+  "aws_region": "us-east-1",
+  "s3_bucket": "face-blurring-media-24110162-2026",
+  "lambda_function": "face-blurring-image-processor",
+  "cloudwatch_log_group": "/aws/lambda/face-blurring-image-processor",
+  "batch_start_ms": 1797388443062,
+  "total_images": 18,
+  "succeeded_images": 18,
+  "total_faces_detected": 30,
+  "total_plates_detected": 5,
+  "total_blurred_regions": 35,
+  "edge_no_target_count": 3,
+  "edge_no_target_all_empty": true,
+  "latency_ms": {
+    "min": 991.2,
+    "avg": 1579.42,
+    "p50": 1532.59,
+    "p95": 1908.72,
+    "max": 2074.37
+  },
+  "results": [
+    {
+      "index": 1,
+      "filename": "img_01_face_single.jpg",
+      "scenario_group": "face_single",
+      "scenario_label": "1 khuôn mặt rõ",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "1e551cb1-03e8-4e1a-b010-5b7d23efa620",
+      "processed_at_utc": "2026-12-16T02:34:18.101052+00:00",
+      "image_width": 1024,
+      "image_height": 1280,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 1,
+      "plates_detected": 0,
+      "total_blurred_regions": 1,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.41703903675079346,
+            "Top": 0.16103997826576233,
+            "Width": 0.14555275440216064,
+            "Height": 0.16831707954406738
+          },
+          "pixel_box": {
+            "x1": 415,
+            "y1": 188,
+            "x2": 589,
+            "y2": 439
+          }
+        }
+      ],
+      "rekognition_ms": 1499.01,
+      "blur_ms": 242.02,
+      "total_ms": 1826.43,
+      "output_key": "output/img_01_face_single.jpg",
+      "metadata_key": "metadata/img_01_face_single.json"
+    },
+    {
+      "index": 2,
+      "filename": "img_02_face_single.jpg",
+      "scenario_group": "face_single",
+      "scenario_label": "1 khuôn mặt rõ",
+      "license": "CC BY-SA 4.0",
+      "status": "SUCCEEDED",
+      "request_id": "30882969-ce38-4558-a67f-fff7eec7d148",
+      "processed_at_utc": "2026-12-16T02:34:29.479993+00:00",
+      "image_width": 1280,
+      "image_height": 1280,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 1,
+      "plates_detected": 0,
+      "total_blurred_regions": 1,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.35851389169692993,
+            "Top": 0.3251872658729553,
+            "Width": 0.34812504053115845,
+            "Height": 0.43286362290382385
+          },
+          "pixel_box": {
+            "x1": 423,
+            "y1": 371,
+            "x2": 941,
+            "y2": 1015
+          }
+        }
+      ],
+      "rekognition_ms": 1200.56,
+      "blur_ms": 157.51,
+      "total_ms": 1425.29,
+      "output_key": "output/img_02_face_single.jpg",
+      "metadata_key": "metadata/img_02_face_single.json"
+    },
+    {
+      "index": 3,
+      "filename": "img_03_face_single.jpg",
+      "scenario_group": "face_single",
+      "scenario_label": "1 khuôn mặt rõ",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "f7d8e390-13a0-457d-811e-cd95de84fd19",
+      "processed_at_utc": "2026-12-16T02:34:39.979832+00:00",
+      "image_width": 1024,
+      "image_height": 1235,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 1,
+      "plates_detected": 0,
+      "total_blurred_regions": 1,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.29288822412490845,
+            "Top": 0.12739498913288116,
+            "Width": 0.348876416683197,
+            "Height": 0.4115164279937744
+          },
+          "pixel_box": {
+            "x1": 271,
+            "y1": 116,
+            "x2": 686,
+            "y2": 707
+          }
+        }
+      ],
+      "rekognition_ms": 1295.94,
+      "blur_ms": 112.29,
+      "total_ms": 1478.39,
+      "output_key": "output/img_03_face_single.jpg",
+      "metadata_key": "metadata/img_03_face_single.json"
+    },
+    {
+      "index": 4,
+      "filename": "img_04_face_single.jpg",
+      "scenario_group": "face_single",
+      "scenario_label": "1 khuôn mặt rõ",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "267afa75-10cf-4a1f-952e-ddf1de2d0a0a",
+      "processed_at_utc": "2026-12-16T02:34:50.387289+00:00",
+      "image_width": 1024,
+      "image_height": 1279,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 1,
+      "plates_detected": 0,
+      "total_blurred_regions": 1,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.3762788772583008,
+            "Top": 0.15422599017620087,
+            "Width": 0.1798672080039978,
+            "Height": 0.18378368020057678
+          },
+          "pixel_box": {
+            "x1": 370,
+            "y1": 178,
+            "x2": 585,
+            "y2": 452
+          }
+        }
+      ],
+      "rekognition_ms": 1251.07,
+      "blur_ms": 112.35,
+      "total_ms": 1437.93,
+      "output_key": "output/img_04_face_single.jpg",
+      "metadata_key": "metadata/img_04_face_single.json"
+    },
+    {
+      "index": 5,
+      "filename": "img_05_face_group.jpg",
+      "scenario_group": "face_group",
+      "scenario_label": "Nhiều khuôn mặt",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "c2adb9ec-7764-46b0-8af1-4851cfcf1526",
+      "processed_at_utc": "2026-12-16T02:35:05.664391+00:00",
+      "image_width": 1280,
+      "image_height": 850,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 9,
+      "plates_detected": 0,
+      "total_blurred_regions": 9,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.96,
+          "bounding_box": {
+            "Left": 0.6965264081954956,
+            "Top": 0.37156781554222107,
+            "Width": 0.0544307716190815,
+            "Height": 0.11866641789674759
+          },
+          "pixel_box": {
+            "x1": 885,
+            "y1": 307,
+            "x2": 967,
+            "y2": 425
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.98,
+          "bounding_box": {
+            "Left": 0.49482861161231995,
+            "Top": 0.41251206398010254,
+            "Width": 0.05614948272705078,
+            "Height": 0.11370152980089188
+          },
+          "pixel_box": {
+            "x1": 627,
+            "y1": 342,
+            "x2": 712,
+            "y2": 456
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.97,
+          "bounding_box": {
+            "Left": 0.19838610291481018,
+            "Top": 0.2228749692440033,
+            "Width": 0.05610623210668564,
+            "Height": 0.10846888273954391
+          },
+          "pixel_box": {
+            "x1": 248,
+            "y1": 182,
+            "x2": 332,
+            "y2": 290
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.99,
+          "bounding_box": {
+            "Left": 0.30785882472991943,
+            "Top": 0.34926876425743103,
+            "Width": 0.05425448343157768,
+            "Height": 0.11187694221735
+          },
+          "pixel_box": {
+            "x1": 388,
+            "y1": 289,
+            "x2": 470,
+            "y2": 400
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.97,
+          "bounding_box": {
+            "Left": 0.48776668310165405,
+            "Top": 0.26940712332725525,
+            "Width": 0.054740048944950104,
+            "Height": 0.10596952587366104
+          },
+          "pixel_box": {
+            "x1": 618,
+            "y1": 221,
+            "x2": 701,
+            "y2": 327
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.6055829524993896,
+            "Top": 0.16164802014827728,
+            "Width": 0.05252418667078018,
+            "Height": 0.10018289089202881
+          },
+          "pixel_box": {
+            "x1": 769,
+            "y1": 130,
+            "x2": 848,
+            "y2": 230
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.98,
+          "bounding_box": {
+            "Left": 0.705848217010498,
+            "Top": 0.2414107322692871,
+            "Width": 0.05152320861816406,
+            "Height": 0.1020214855670929
+          },
+          "pixel_box": {
+            "x1": 898,
+            "y1": 198,
+            "x2": 975,
+            "y2": 299
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.96,
+          "bounding_box": {
+            "Left": 0.43376606702804565,
+            "Top": 0.16569320857524872,
+            "Width": 0.04859457165002823,
+            "Height": 0.1019216775894165
+          },
+          "pixel_box": {
+            "x1": 550,
+            "y1": 133,
+            "x2": 623,
+            "y2": 235
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.99,
+          "bounding_box": {
+            "Left": 0.3043265640735626,
+            "Top": 0.16411352157592773,
+            "Width": 0.045769739896059036,
+            "Height": 0.0956239253282547
+          },
+          "pixel_box": {
+            "x1": 384,
+            "y1": 132,
+            "x2": 453,
+            "y2": 228
+          }
+        }
+      ],
+      "rekognition_ms": 1900.04,
+      "blur_ms": 118.25,
+      "total_ms": 2074.37,
+      "output_key": "output/img_05_face_group.jpg",
+      "metadata_key": "metadata/img_05_face_group.json"
+    },
+    {
+      "index": 6,
+      "filename": "img_06_face_group.jpg",
+      "scenario_group": "face_group",
+      "scenario_label": "Nhiều khuôn mặt",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "110edf4a-2124-4e53-a53e-d46cf5b9546a",
+      "processed_at_utc": "2026-12-16T02:35:16.346789+00:00",
+      "image_width": 1280,
+      "image_height": 752,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 3,
+      "plates_detected": 0,
+      "total_blurred_regions": 3,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.14881309866905212,
+            "Top": 0.12202378362417221,
+            "Width": 0.10944347083568573,
+            "Height": 0.2595491111278534
+          },
+          "pixel_box": {
+            "x1": 179,
+            "y1": 76,
+            "x2": 342,
+            "y2": 303
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.7060384750366211,
+            "Top": 0.23761782050132751,
+            "Width": 0.12083711475133896,
+            "Height": 0.2334996461868286
+          },
+          "pixel_box": {
+            "x1": 891,
+            "y1": 164,
+            "x2": 1071,
+            "y2": 369
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.43608322739601135,
+            "Top": 0.25257569551467896,
+            "Width": 0.10714168846607208,
+            "Height": 0.2386360913515091
+          },
+          "pixel_box": {
+            "x1": 547,
+            "y1": 175,
+            "x2": 707,
+            "y2": 384
+          }
+        }
+      ],
+      "rekognition_ms": 1236.29,
+      "blur_ms": 94.0,
+      "total_ms": 1421.46,
+      "output_key": "output/img_06_face_group.jpg",
+      "metadata_key": "metadata/img_06_face_group.json"
+    },
+    {
+      "index": 7,
+      "filename": "img_07_face_group.jpg",
+      "scenario_group": "face_group",
+      "scenario_label": "Nhiều khuôn mặt",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "ebce635d-0aba-413e-be81-f5ef85c451af",
+      "processed_at_utc": "2026-12-16T02:35:28.207480+00:00",
+      "image_width": 1280,
+      "image_height": 638,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 3,
+      "plates_detected": 0,
+      "total_blurred_regions": 3,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.1585386097431183,
+            "Top": 0.24370883405208588,
+            "Width": 0.07958749681711197,
+            "Height": 0.20698542892932892
+          },
+          "pixel_box": {
+            "x1": 194,
+            "y1": 144,
+            "x2": 313,
+            "y2": 299
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.48315757513046265,
+            "Top": 0.18214033544063568,
+            "Width": 0.07605276256799698,
+            "Height": 0.18915186822414398
+          },
+          "pixel_box": {
+            "x1": 610,
+            "y1": 106,
+            "x2": 724,
+            "y2": 247
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.7336865663528442,
+            "Top": 0.2027496099472046,
+            "Width": 0.07380719482898712,
+            "Height": 0.1929115653038025
+          },
+          "pixel_box": {
+            "x1": 931,
+            "y1": 119,
+            "x2": 1042,
+            "y2": 263
+          }
+        }
+      ],
+      "rekognition_ms": 1757.84,
+      "blur_ms": 73.6,
+      "total_ms": 1908.72,
+      "output_key": "output/img_07_face_group.jpg",
+      "metadata_key": "metadata/img_07_face_group.json"
+    },
+    {
+      "index": 8,
+      "filename": "img_08_face_group.jpg",
+      "scenario_group": "face_group",
+      "scenario_label": "Nhiều khuôn mặt",
+      "license": "Public domain",
+      "status": "SUCCEEDED",
+      "request_id": "efd6bb42-e508-44f4-a075-c0052692774f",
+      "processed_at_utc": "2026-12-16T02:35:39.170077+00:00",
+      "image_width": 1280,
+      "image_height": 852,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 5,
+      "plates_detected": 0,
+      "total_blurred_regions": 5,
+      "license_plates": [],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 100.0,
+          "bounding_box": {
+            "Left": 0.2998484969139099,
+            "Top": 0.2500329315662384,
+            "Width": 0.1004154235124588,
+            "Height": 0.20491923391819
+          },
+          "pixel_box": {
+            "x1": 373,
+            "y1": 199,
+            "x2": 523,
+            "y2": 402
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.94,
+          "bounding_box": {
+            "Left": 0.7148355841636658,
+            "Top": 0.09958188235759735,
+            "Width": 0.05940723419189453,
+            "Height": 0.1434391885995865
+          },
+          "pixel_box": {
+            "x1": 908,
+            "y1": 75,
+            "x2": 998,
+            "y2": 217
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.93,
+          "bounding_box": {
+            "Left": 0.7627871036529541,
+            "Top": 0.08169211447238922,
+            "Width": 0.04946417734026909,
+            "Height": 0.12118372321128845
+          },
+          "pixel_box": {
+            "x1": 971,
+            "y1": 61,
+            "x2": 1045,
+            "y2": 182
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 96.67,
+          "bounding_box": {
+            "Left": 0.5492426753044128,
+            "Top": 0.2262299656867981,
+            "Width": 0.04632730409502983,
+            "Height": 0.07619723677635193
+          },
+          "pixel_box": {
+            "x1": 698,
+            "y1": 187,
+            "x2": 768,
+            "y2": 263
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 94.3,
+          "bounding_box": {
+            "Left": 0.15284739434719086,
+            "Top": 0.252619206905365,
+            "Width": 0.027715086936950684,
+            "Height": 0.060340989381074905
+          },
+          "pixel_box": {
+            "x1": 192,
+            "y1": 211,
+            "x2": 234,
+            "y2": 271
+          }
+        }
+      ],
+      "rekognition_ms": 1316.25,
+      "blur_ms": 93.4,
+      "total_ms": 1484.03,
+      "output_key": "output/img_08_face_group.jpg",
+      "metadata_key": "metadata/img_08_face_group.json"
+    },
+    {
+      "index": 9,
+      "filename": "img_09_plate_car.jpg",
+      "scenario_group": "plate_car",
+      "scenario_label": "Xe có biển số rõ",
+      "license": "CC BY 2.0",
+      "status": "SUCCEEDED",
+      "request_id": "14f6d728-f0f4-4504-8a3c-c54e716d3c06",
+      "processed_at_utc": "2026-12-16T02:35:51.217483+00:00",
+      "image_width": 1280,
+      "image_height": 960,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 4,
+      "plates_detected": 1,
+      "total_blurred_regions": 5,
+      "license_plates": [
+        {
+          "type": "license_plate",
+          "source": "detect_labels+detect_text",
+          "text": "JSP-257",
+          "confidence": 93.68,
+          "bounding_box": {
+            "Left": 0.7342404127120972,
+            "Top": 0.6947718858718872,
+            "Width": 0.10518069565296173,
+            "Height": 0.09595033712685108
+          },
+          "pixel_box": {
+            "x1": 929,
+            "y1": 659,
+            "x2": 1086,
+            "y2": 767
+          }
+        }
+      ],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 99.9,
+          "bounding_box": {
+            "Left": 0.8517476916313171,
+            "Top": 0.03837844356894493,
+            "Width": 0.02220630645751953,
+            "Height": 0.030950291082262993
+          },
+          "pixel_box": {
+            "x1": 1087,
+            "y1": 34,
+            "x2": 1121,
+            "y2": 69
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 96.67,
+          "bounding_box": {
+            "Left": 0.5603049397468567,
+            "Top": 0.07034771889448166,
+            "Width": 0.008035659790039062,
+            "Height": 0.012944666668772697
+          },
+          "pixel_box": {
+            "x1": 716,
+            "y1": 66,
+            "x2": 729,
+            "y2": 81
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 90.2,
+          "bounding_box": {
+            "Left": 0.4648061692714691,
+            "Top": 0.044193085283041,
+            "Width": 0.004893779754638672,
+            "Height": 0.016844145953655243
+          },
+          "pixel_box": {
+            "x1": 594,
+            "y1": 41,
+            "x2": 602,
+            "y2": 60
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 94.38,
+          "bounding_box": {
+            "Left": 0.2619776725769043,
+            "Top": 0.05244112014770508,
+            "Width": 0.005839681718498468,
+            "Height": 0.009605725295841694
+          },
+          "pixel_box": {
+            "x1": 334,
+            "y1": 49,
+            "x2": 344,
+            "y2": 61
+          }
+        }
+      ],
+      "rekognition_ms": 1691.31,
+      "blur_ms": 127.19,
+      "total_ms": 1902.26,
+      "output_key": "output/img_09_plate_car.jpg",
+      "metadata_key": "metadata/img_09_plate_car.json"
+    },
+    {
+      "index": 10,
+      "filename": "img_10_plate_car.jpg",
+      "scenario_group": "plate_car",
+      "scenario_label": "Xe có biển số rõ",
+      "license": "CC BY-SA 3.0",
+      "status": "SUCCEEDED",
+      "request_id": "9c7e1e67-50bd-413d-87b0-0f1d7ec3cd7c",
+      "processed_at_utc": "2026-12-16T02:36:03.455143+00:00",
+      "image_width": 1280,
+      "image_height": 824,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 2,
+      "plates_detected": 2,
+      "total_blurred_regions": 4,
+      "license_plates": [
+        {
+          "type": "license_plate",
+          "source": "detect_text+vehicle_label",
+          "text": "330 P4",
+          "confidence": 98.63,
+          "bounding_box": {
+            "Left": 0.28055906295776367,
+            "Top": 0.622287392616272,
+            "Width": 0.07371826469898224,
+            "Height": 0.054978009313344955
+          },
+          "pixel_box": {
+            "x1": 351,
+            "y1": 509,
+            "x2": 462,
+            "y2": 562
+          }
+        },
+        {
+          "type": "license_plate",
+          "source": "detect_labels+detect_text",
+          "text": "MO-36",
+          "confidence": 98.55,
+          "bounding_box": {
+            "Left": 0.12926582992076874,
+            "Top": 0.49099451303482056,
+            "Width": 0.0677940845489502,
+            "Height": 0.04594510421156883
+          },
+          "pixel_box": {
+            "x1": 158,
+            "y1": 401,
+            "x2": 260,
+            "y2": 446
+          }
+        }
+      ],
+      "faces": [
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 85.65,
+          "bounding_box": {
+            "Left": 0.8978530168533325,
+            "Top": 0.039661258459091187,
+            "Width": 0.02176189422607422,
+            "Height": 0.035456907004117966
+          },
+          "pixel_box": {
+            "x1": 1147,
+            "y1": 30,
+            "x2": 1180,
+            "y2": 65
+          }
+        },
+        {
+          "type": "face",
+          "source": "detect_faces",
+          "confidence": 85.68,
+          "bounding_box": {
+            "Left": 0.964368462562561,
+            "Top": 0.037883516401052475,
+            "Width": 0.01141433697193861,
+            "Height": 0.02912769466638565
+          },
+          "pixel_box": {
+            "x1": 1233,
+            "y1": 29,
+            "x2": 1251,
+            "y2": 58
+          }
+        }
+      ],
+      "rekognition_ms": 1709.44,
+      "blur_ms": 108.92,
+      "total_ms": 1886.99,
+      "output_key": "output/img_10_plate_car.jpg",
+      "metadata_key": "metadata/img_10_plate_car.json"
+    },
+    {
+      "index": 11,
+      "filename": "img_11_plate_car.jpg",
+      "scenario_group": "plate_car",
+      "scenario_label": "Xe có biển số rõ",
+      "license": "CC BY-SA 3.0",
+      "status": "SUCCEEDED",
+      "request_id": "c3fa12ed-4e97-427d-a6fd-a3c4a5ea33d9",
+      "processed_at_utc": "2026-12-16T02:36:14.476472+00:00",
+      "image_width": 1280,
+      "image_height": 594,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 2,
+      "total_blurred_regions": 2,
+      "license_plates": [
+        {
+          "type": "license_plate",
+          "source": "detect_text+vehicle_label",
+          "text": "330 P4",
+          "confidence": 99.06,
+          "bounding_box": {
+            "Left": 0.27163177728652954,
+            "Top": 0.6882118582725525,
+            "Width": 0.07902221754193306,
+            "Height": 0.08369749039411545
+          },
+          "pixel_box": {
+            "x1": 339,
+            "y1": 404,
+            "x2": 457,
+            "y2": 463
+          }
+        },
+        {
+          "type": "license_plate",
+          "source": "detect_labels+detect_text",
+          "text": "MO-36",
+          "confidence": 98.68,
+          "bounding_box": {
+            "Left": 0.11021455377340317,
+            "Top": 0.49513599276542664,
+            "Width": 0.07083649933338165,
+            "Height": 0.06562235206365585
+          },
+          "pixel_box": {
+            "x1": 133,
+            "y1": 290,
+            "x2": 239,
+            "y2": 337
+          }
+        }
+      ],
+      "faces": [],
+      "rekognition_ms": 1432.12,
+      "blur_ms": 96.1,
+      "total_ms": 1571.46,
+      "output_key": "output/img_11_plate_car.jpg",
+      "metadata_key": "metadata/img_11_plate_car.json"
+    },
+    {
+      "index": 12,
+      "filename": "img_12_plate_car.jpg",
+      "scenario_group": "plate_car",
+      "scenario_label": "Xe có biển số rõ",
+      "license": "CC BY-SA 2.0",
+      "status": "SUCCEEDED",
+      "request_id": "5a3cc09a-f403-4ef1-978c-6534f8d09c56",
+      "processed_at_utc": "2026-12-16T02:36:29.499587+00:00",
+      "image_width": 1280,
+      "image_height": 2140,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 1453.77,
+      "blur_ms": 197.96,
+      "total_ms": 1742.72,
+      "output_key": "output/img_12_plate_car.jpg",
+      "metadata_key": "metadata/img_12_plate_car.json"
+    },
+    {
+      "index": 13,
+      "filename": "img_13_street_mixed.jpg",
+      "scenario_group": "street_mixed",
+      "scenario_label": "Người và xe trên phố",
+      "license": "CC BY-SA 4.0",
+      "status": "SUCCEEDED",
+      "request_id": "dab98d59-e0f6-44b3-b30c-b4f5728a6102",
+      "processed_at_utc": "2026-12-16T02:36:40.441381+00:00",
+      "image_width": 1280,
+      "image_height": 960,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 1234.27,
+      "blur_ms": 100.59,
+      "total_ms": 1422.92,
+      "output_key": "output/img_13_street_mixed.jpg",
+      "metadata_key": "metadata/img_13_street_mixed.json"
+    },
+    {
+      "index": 14,
+      "filename": "img_14_street_mixed.jpg",
+      "scenario_group": "street_mixed",
+      "scenario_label": "Người và xe trên phố",
+      "license": "CC BY-SA 4.0",
+      "status": "SUCCEEDED",
+      "request_id": "b7f93a98-dcd2-4d36-a571-fb6bb78fe443",
+      "processed_at_utc": "2026-12-16T02:36:51.376007+00:00",
+      "image_width": 1280,
+      "image_height": 960,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 1470.5,
+      "blur_ms": 82.33,
+      "total_ms": 1630.76,
+      "output_key": "output/img_14_street_mixed.jpg",
+      "metadata_key": "metadata/img_14_street_mixed.json"
+    },
+    {
+      "index": 15,
+      "filename": "img_15_street_mixed.jpg",
+      "scenario_group": "street_mixed",
+      "scenario_label": "Người và xe trên phố",
+      "license": "CC BY-SA 4.0",
+      "status": "SUCCEEDED",
+      "request_id": "418bad69-d0dc-40a0-ad8c-fd2072fff3c6",
+      "processed_at_utc": "2026-12-16T02:37:02.476529+00:00",
+      "image_width": 1280,
+      "image_height": 960,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 1333.56,
+      "blur_ms": 90.31,
+      "total_ms": 1493.72,
+      "output_key": "output/img_15_street_mixed.jpg",
+      "metadata_key": "metadata/img_15_street_mixed.json"
+    },
+    {
+      "index": 16,
+      "filename": "img_16_edge_no_target.jpg",
+      "scenario_group": "edge_no_target",
+      "scenario_label": "Không có mặt/biển số",
+      "license": "CC BY-SA 4.0",
+      "status": "SUCCEEDED",
+      "request_id": "262bbea2-a908-4ebc-b5d6-b7fa691a3643",
+      "processed_at_utc": "2026-12-16T02:37:13.558896+00:00",
+      "image_width": 1280,
+      "image_height": 853,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 1422.72,
+      "blur_ms": 72.56,
+      "total_ms": 1582.2,
+      "output_key": "output/img_16_edge_no_target.jpg",
+      "metadata_key": "metadata/img_16_edge_no_target.json"
+    },
+    {
+      "index": 17,
+      "filename": "img_17_edge_no_target.jpg",
+      "scenario_group": "edge_no_target",
+      "scenario_label": "Không có mặt/biển số",
+      "license": "CC BY 2.0",
+      "status": "SUCCEEDED",
+      "request_id": "5eeb4dd0-d032-4726-851f-a29ad8e49b0b",
+      "processed_at_utc": "2026-12-16T02:37:23.603535+00:00",
+      "image_width": 1280,
+      "image_height": 312,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 855.99,
+      "blur_ms": 68.63,
+      "total_ms": 991.2,
+      "output_key": "output/img_17_edge_no_target.jpg",
+      "metadata_key": "metadata/img_17_edge_no_target.json"
+    },
+    {
+      "index": 18,
+      "filename": "img_18_edge_no_target.jpg",
+      "scenario_group": "edge_no_target",
+      "scenario_label": "Không có mặt/biển số",
+      "license": "CC0",
+      "status": "SUCCEEDED",
+      "request_id": "97bc3cd6-f9cf-4e0b-8937-aaa455b7c531",
+      "processed_at_utc": "2026-12-16T02:37:33.425194+00:00",
+      "image_width": 1280,
+      "image_height": 823,
+      "padding": 0.08,
+      "blur_method": "gaussian",
+      "faces_detected": 0,
+      "plates_detected": 0,
+      "total_blurred_regions": 0,
+      "license_plates": [],
+      "faces": [],
+      "rekognition_ms": 991.65,
+      "blur_ms": 85.12,
+      "total_ms": 1148.71,
+      "output_key": "output/img_18_edge_no_target.jpg",
+      "metadata_key": "metadata/img_18_edge_no_target.json"
+    }
+  ]
+}
