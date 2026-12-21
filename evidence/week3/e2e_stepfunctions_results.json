@@ -1,0 +1,924 @@
+{
+  "executed_at_utc": "2026-12-21T13:44:38.871692+00:00",
+  "account_id": "981887418173",
+  "region": "us-east-1",
+  "stack_name": "face-blurring-phase1",
+  "stack_outputs": {
+    "MediaBucketName": "face-blurring-media-24110162-2026",
+    "LabRoleArn": "arn:aws:iam::981887418173:role/LabRole",
+    "ImageProcessorLogGroupName": "/aws/lambda/face-blurring-image-processor",
+    "ApiViewerFunctionName": "face-blurring-api-viewer",
+    "PillowLayerVersionArn": "arn:aws:lambda:us-east-1:981887418173:layer:Automatic-Face-Blurring-pillow-py312:1",
+    "ImageProcessorFunctionName": "face-blurring-image-processor",
+    "ApiViewerUrl": "https://oo33zmi5wluqd5r7d53apmuaz40vyzsw.lambda-url.us-east-1.on.aws/",
+    "StateMachineArn": "arn:aws:states:us-east-1:981887418173:stateMachine:face-blurring-pipeline",
+    "VideoProcessorFunctionArn": "arn:aws:lambda:us-east-1:981887418173:function:face-blurring-video-processor",
+    "ImageProcessorErrorAlarmName": "face-blurring-image-processor-errors",
+    "StepFunctionsFailedAlarmName": "face-blurring-sfn-executions-failed",
+    "VideoProcessorFunctionName": "face-blurring-video-processor",
+    "RouterFunctionName": "face-blurring-router",
+    "CloudWatchDashboardName": "face-blurring-operations",
+    "MediaBucketArn": "arn:aws:s3:::face-blurring-media-24110162-2026",
+    "AwsRegion": "us-east-1",
+    "FfmpegLayerVersionArn": "arn:aws:lambda:us-east-1:981887418173:layer:Automatic-Face-Blurring-ffmpeg-x86_64:1",
+    "TriggerFunctionName": "face-blurring-trigger",
+    "AwsAccountId": "981887418173",
+    "ImageProcessorFunctionArn": "arn:aws:lambda:us-east-1:981887418173:function:face-blurring-image-processor",
+    "VideoProcessorLogGroupName": "/aws/lambda/face-blurring-video-processor"
+  },
+  "cases": {
+    "case1_image_auto": {
+      "execution": {
+        "execution_arn": "arn:aws:states:us-east-1:981887418173:execution:face-blurring-pipeline:blur-e2e_img_09-20261221T134447Z-c3421ad0",
+        "execution_name": "blur-e2e_img_09-20261221T134447Z-c3421ad0",
+        "status": "SUCCEEDED",
+        "start_date_utc": "2026-12-21T20:44:47.349000+07:00",
+        "stop_date_utc": "2026-12-21T20:44:52.345000+07:00",
+        "duration_ms": 4996.0,
+        "input": {
+          "bucket": "face-blurring-media-24110162-2026",
+          "key": "input/e2e_img_09.jpg",
+          "trigger_source": "s3_event",
+          "event_time": "2026-12-21T13:44:46.057Z",
+          "object_size": 495072
+        },
+        "output": {
+          "statusCode": 200,
+          "status": "SUCCEEDED",
+          "request_id": "eef54fc4-536b-4492-badd-e5eb329fedb6",
+          "processed_at_utc": "2026-12-21T13:44:52.245980+00:00",
+          "source_bucket": "face-blurring-media-24110162-2026",
+          "source_key": "input/e2e_img_09.jpg",
+          "output_key": "output/e2e_img_09.jpg",
+          "metadata_key": "metadata/e2e_img_09.json",
+          "image_width": 1280,
+          "image_height": 960,
+          "input_bytes": 495072,
+          "output_bytes": 493163,
+          "blur_method": "gaussian",
+          "padding": 0.08,
+          "thresholds": {
+            "face_confidence": 80.0,
+            "label_confidence": 70.0,
+            "text_confidence": 70.0
+          },
+          "faces_detected": 4,
+          "plates_detected": 1,
+          "total_blurred_regions": 5,
+          "faces": [
+            {
+              "type": "face",
+              "source": "detect_faces",
+              "confidence": 99.9,
+              "bounding_box": {
+                "Left": 0.8517476916313171,
+                "Top": 0.03837844356894493,
+                "Width": 0.02220630645751953,
+                "Height": 0.030950291082262993
+              },
+              "pixel_box": {
+                "x1": 1087,
+                "y1": 34,
+                "x2": 1121,
+                "y2": 69
+              }
+            },
+            {
+              "type": "face",
+              "source": "detect_faces",
+              "confidence": 96.67,
+              "bounding_box": {
+                "Left": 0.5603049397468567,
+                "Top": 0.07034771889448166,
+                "Width": 0.008035659790039062,
+                "Height": 0.012944666668772697
+              },
+              "pixel_box": {
+                "x1": 716,
+                "y1": 66,
+                "x2": 729,
+                "y2": 81
+              }
+            },
+            {
+              "type": "face",
+              "source": "detect_faces",
+              "confidence": 90.2,
+              "bounding_box": {
+                "Left": 0.4648061692714691,
+                "Top": 0.044193085283041,
+                "Width": 0.004893779754638672,
+                "Height": 0.016844145953655243
+              },
+              "pixel_box": {
+                "x1": 594,
+                "y1": 41,
+                "x2": 602,
+                "y2": 60
+              }
+            },
+            {
+              "type": "face",
+              "source": "detect_faces",
+              "confidence": 94.38,
+              "bounding_box": {
+                "Left": 0.2619776725769043,
+                "Top": 0.05244112014770508,
+                "Width": 0.005839681718498468,
+                "Height": 0.009605725295841694
+              },
+              "pixel_box": {
+                "x1": 334,
+                "y1": 49,
+                "x2": 344,
+                "y2": 61
+              }
+            }
+          ],
+          "license_plates": [
+            {
+              "type": "license_plate",
+              "source": "detect_labels+detect_text",
+              "text": "JSP-257",
+              "confidence": 93.68,
+              "bounding_box": {
+                "Left": 0.7342404127120972,
+                "Top": 0.6947718858718872,
+                "Width": 0.10518069565296173,
+                "Height": 0.09595033712685108
+              },
+              "pixel_box": {
+                "x1": 929,
+                "y1": 659,
+                "x2": 1086,
+                "y2": 767
+              }
+            }
+          ],
+          "metrics_ms": {
+            "rekognition_ms": 1371.45,
+            "blur_ms": 255.02,
+            "total_ms": 1722.64
+          }
+        },
+        "error": null,
+        "cause": null,
+        "states_visited": [
+          {
+            "id": 2,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:47.370000+07:00",
+            "state_name": "ValidateAndRoute",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 7,
+            "type": "ChoiceStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:49.434000+07:00",
+            "state_name": "RouteByMediaType",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 9,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:49.434000+07:00",
+            "state_name": "ProcessImage",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 14,
+            "type": "ExecutionSucceeded",
+            "timestamp_utc": "2026-12-21T20:44:52.345000+07:00",
+            "state_name": null,
+            "error": null,
+            "cause": null
+          }
+        ]
+      },
+      "output_key": "output/e2e_img_09.jpg",
+      "output_bytes": 493163,
+      "metadata": {
+        "status": "SUCCEEDED",
+        "request_id": "eef54fc4-536b-4492-badd-e5eb329fedb6",
+        "processed_at_utc": "2026-12-21T13:44:52.245980+00:00",
+        "source_bucket": "face-blurring-media-24110162-2026",
+        "source_key": "input/e2e_img_09.jpg",
+        "output_key": "output/e2e_img_09.jpg",
+        "metadata_key": "metadata/e2e_img_09.json",
+        "image_width": 1280,
+        "image_height": 960,
+        "input_bytes": 495072,
+        "output_bytes": 493163,
+        "blur_method": "gaussian",
+        "padding": 0.08,
+        "thresholds": {
+          "face_confidence": 80.0,
+          "label_confidence": 70.0,
+          "text_confidence": 70.0
+        },
+        "faces_detected": 4,
+        "plates_detected": 1,
+        "total_blurred_regions": 5,
+        "faces": [
+          {
+            "type": "face",
+            "source": "detect_faces",
+            "confidence": 99.9,
+            "bounding_box": {
+              "Left": 0.8517476916313171,
+              "Top": 0.03837844356894493,
+              "Width": 0.02220630645751953,
+              "Height": 0.030950291082262993
+            },
+            "pixel_box": {
+              "x1": 1087,
+              "y1": 34,
+              "x2": 1121,
+              "y2": 69
+            }
+          },
+          {
+            "type": "face",
+            "source": "detect_faces",
+            "confidence": 96.67,
+            "bounding_box": {
+              "Left": 0.5603049397468567,
+              "Top": 0.07034771889448166,
+              "Width": 0.008035659790039062,
+              "Height": 0.012944666668772697
+            },
+            "pixel_box": {
+              "x1": 716,
+              "y1": 66,
+              "x2": 729,
+              "y2": 81
+            }
+          },
+          {
+            "type": "face",
+            "source": "detect_faces",
+            "confidence": 90.2,
+            "bounding_box": {
+              "Left": 0.4648061692714691,
+              "Top": 0.044193085283041,
+              "Width": 0.004893779754638672,
+              "Height": 0.016844145953655243
+            },
+            "pixel_box": {
+              "x1": 594,
+              "y1": 41,
+              "x2": 602,
+              "y2": 60
+            }
+          },
+          {
+            "type": "face",
+            "source": "detect_faces",
+            "confidence": 94.38,
+            "bounding_box": {
+              "Left": 0.2619776725769043,
+              "Top": 0.05244112014770508,
+              "Width": 0.005839681718498468,
+              "Height": 0.009605725295841694
+            },
+            "pixel_box": {
+              "x1": 334,
+              "y1": 49,
+              "x2": 344,
+              "y2": 61
+            }
+          }
+        ],
+        "license_plates": [
+          {
+            "type": "license_plate",
+            "source": "detect_labels+detect_text",
+            "text": "JSP-257",
+            "confidence": 93.68,
+            "bounding_box": {
+              "Left": 0.7342404127120972,
+              "Top": 0.6947718858718872,
+              "Width": 0.10518069565296173,
+              "Height": 0.09595033712685108
+            },
+            "pixel_box": {
+              "x1": 929,
+              "y1": 659,
+              "x2": 1086,
+              "y2": 767
+            }
+          }
+        ],
+        "metrics_ms": {
+          "rekognition_ms": 1371.45,
+          "blur_ms": 255.02,
+          "total_ms": 1722.64
+        }
+      }
+    },
+    "case2_video_auto": {
+      "execution": {
+        "execution_arn": "arn:aws:states:us-east-1:981887418173:execution:face-blurring-pipeline:blur-e2e_vid_01-20261221T134458Z-6d975097",
+        "execution_name": "blur-e2e_vid_01-20261221T134458Z-6d975097",
+        "status": "SUCCEEDED",
+        "start_date_utc": "2026-12-21T20:44:58.361000+07:00",
+        "stop_date_utc": "2026-12-21T20:45:26.930000+07:00",
+        "duration_ms": 28569.0,
+        "input": {
+          "bucket": "face-blurring-media-24110162-2026",
+          "key": "input/e2e_vid_01.mp4",
+          "trigger_source": "s3_event",
+          "event_time": "2026-12-21T13:44:56.922Z",
+          "object_size": 2360514
+        },
+        "output": {
+          "statusCode": 200,
+          "status": "SUCCEEDED",
+          "request_id": "b96292a1-4b15-489d-860f-45d8e81f9e63",
+          "processed_at_utc": "2026-12-21T13:45:26.819667+00:00",
+          "source_bucket": "face-blurring-media-24110162-2026",
+          "source_key": "input/e2e_vid_01.mp4",
+          "output_key": "output/e2e_vid_01.mp4",
+          "metadata_key": "metadata/e2e_vid_01.json",
+          "video_width": 1280,
+          "video_height": 720,
+          "source_fps": 20.0,
+          "duration_sec": 6.0,
+          "has_audio": false,
+          "input_bytes": 2360514,
+          "output_bytes": 1367275,
+          "blur_method": "gaussian",
+          "padding": 0.15,
+          "sample_fps": 2.0,
+          "total_frames": 120,
+          "sampled_keyframes": 13,
+          "blurred_frames": 120,
+          "rekognition_calls_saved_pct": 89.2,
+          "max_faces_per_frame": 9,
+          "max_plates_per_frame": 0,
+          "unique_plate_texts": [],
+          "keyframes": [
+            {
+              "frame_index": 0,
+              "timestamp_sec": 0.0,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 10,
+              "timestamp_sec": 0.5,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 20,
+              "timestamp_sec": 1.0,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 30,
+              "timestamp_sec": 1.5,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 40,
+              "timestamp_sec": 2.0,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 50,
+              "timestamp_sec": 2.5,
+              "faces_detected": 9,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 60,
+              "timestamp_sec": 3.0,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 70,
+              "timestamp_sec": 3.5,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 80,
+              "timestamp_sec": 4.0,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 90,
+              "timestamp_sec": 4.5,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 100,
+              "timestamp_sec": 5.0,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 110,
+              "timestamp_sec": 5.5,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            },
+            {
+              "frame_index": 119,
+              "timestamp_sec": 5.95,
+              "faces_detected": 3,
+              "plates_detected": 0,
+              "plate_texts": []
+            }
+          ],
+          "metrics_ms": {
+            "extract_ms": 1951.8,
+            "rekognition_ms": 16755.78,
+            "blur_ms": 2454.83,
+            "encode_ms": 5501.07,
+            "total_ms": 26857.12
+          }
+        },
+        "error": null,
+        "cause": null,
+        "states_visited": [
+          {
+            "id": 2,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:58.383000+07:00",
+            "state_name": "ValidateAndRoute",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 7,
+            "type": "ChoiceStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:58.732000+07:00",
+            "state_name": "RouteByMediaType",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 9,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:44:58.732000+07:00",
+            "state_name": "ProcessVideo",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 14,
+            "type": "ExecutionSucceeded",
+            "timestamp_utc": "2026-12-21T20:45:26.930000+07:00",
+            "state_name": null,
+            "error": null,
+            "cause": null
+          }
+        ]
+      },
+      "output_key": "output/e2e_vid_01.mp4",
+      "output_bytes": 1367275,
+      "metadata": {
+        "status": "SUCCEEDED",
+        "request_id": "b96292a1-4b15-489d-860f-45d8e81f9e63",
+        "processed_at_utc": "2026-12-21T13:45:26.819667+00:00",
+        "source_bucket": "face-blurring-media-24110162-2026",
+        "source_key": "input/e2e_vid_01.mp4",
+        "output_key": "output/e2e_vid_01.mp4",
+        "metadata_key": "metadata/e2e_vid_01.json",
+        "video_width": 1280,
+        "video_height": 720,
+        "source_fps": 20.0,
+        "duration_sec": 6.0,
+        "has_audio": false,
+        "input_bytes": 2360514,
+        "output_bytes": 1367275,
+        "blur_method": "gaussian",
+        "padding": 0.15,
+        "sample_fps": 2.0,
+        "total_frames": 120,
+        "sampled_keyframes": 13,
+        "blurred_frames": 120,
+        "rekognition_calls_saved_pct": 89.2,
+        "max_faces_per_frame": 9,
+        "max_plates_per_frame": 0,
+        "unique_plate_texts": [],
+        "keyframes": [
+          {
+            "frame_index": 0,
+            "timestamp_sec": 0.0,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 10,
+            "timestamp_sec": 0.5,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 20,
+            "timestamp_sec": 1.0,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 30,
+            "timestamp_sec": 1.5,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 40,
+            "timestamp_sec": 2.0,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 50,
+            "timestamp_sec": 2.5,
+            "faces_detected": 9,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 60,
+            "timestamp_sec": 3.0,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 70,
+            "timestamp_sec": 3.5,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 80,
+            "timestamp_sec": 4.0,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 90,
+            "timestamp_sec": 4.5,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 100,
+            "timestamp_sec": 5.0,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 110,
+            "timestamp_sec": 5.5,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          },
+          {
+            "frame_index": 119,
+            "timestamp_sec": 5.95,
+            "faces_detected": 3,
+            "plates_detected": 0,
+            "plate_texts": []
+          }
+        ],
+        "metrics_ms": {
+          "extract_ms": 1951.8,
+          "rekognition_ms": 16755.78,
+          "blur_ms": 2454.83,
+          "encode_ms": 5501.07,
+          "total_ms": 26857.12
+        }
+      }
+    },
+    "case3_invalid_catch": {
+      "execution": {
+        "execution_arn": "arn:aws:states:us-east-1:981887418173:execution:face-blurring-pipeline:blur-e2e_invalid-20261221T134531Z-5a34911b",
+        "execution_name": "blur-e2e_invalid-20261221T134531Z-5a34911b",
+        "status": "FAILED",
+        "start_date_utc": "2026-12-21T20:45:31.863000+07:00",
+        "stop_date_utc": "2026-12-21T20:45:32.553000+07:00",
+        "duration_ms": 690.0,
+        "input": {
+          "bucket": "face-blurring-media-24110162-2026",
+          "key": "input/e2e_invalid.txt",
+          "trigger_source": "s3_event",
+          "event_time": "2026-12-21T13:45:30.595Z",
+          "object_size": 93
+        },
+        "output": null,
+        "error": "PipelineExecutionFailed",
+        "cause": "Unsupported media file or processing error recorded to S3 metadata/*.error.json and CloudWatch Logs.",
+        "states_visited": [
+          {
+            "id": 2,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:31.883000+07:00",
+            "state_name": "ValidateAndRoute",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 7,
+            "type": "ChoiceStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:32.192000+07:00",
+            "state_name": "RouteByMediaType",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 9,
+            "type": "PassStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:32.192000+07:00",
+            "state_name": "MarkFailureAction",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 11,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:32.192000+07:00",
+            "state_name": "RecordFailure",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 16,
+            "type": "FailStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:32.520000+07:00",
+            "state_name": "PipelineFailed",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 17,
+            "type": "ExecutionFailed",
+            "timestamp_utc": "2026-12-21T20:45:32.553000+07:00",
+            "state_name": null,
+            "error": "PipelineExecutionFailed",
+            "cause": "Unsupported media file or processing error recorded to S3 metadata/*.error.json and CloudWatch Logs."
+          }
+        ]
+      },
+      "error_metadata_key": "metadata/e2e_invalid.error.json",
+      "error_metadata": {
+        "status": "FAILED",
+        "request_id": "fbf76e0e-5e5d-4087-b5c7-6d90efe589af",
+        "failed_at_utc": "2026-12-21T13:45:32.326758+00:00",
+        "source_bucket": "face-blurring-media-24110162-2026",
+        "source_key": "input/e2e_invalid.txt",
+        "metadata_key": "metadata/e2e_invalid.error.json",
+        "media_type": "UNSUPPORTED",
+        "size_bytes": 93,
+        "stage": "validation",
+        "reason": "Unsupported file extension '.txt'. Allowed extensions: .avi, .jpeg, .jpg, .mkv, .mov, .mp4, .png.",
+        "error": null
+      }
+    },
+    "case4_api_and_security": {
+      "health_http_status": 200,
+      "health_response": {
+        "status": "ok",
+        "service": "api_viewer",
+        "bucket": "face-blurring-media-24110162-2026",
+        "region": "us-east-1",
+        "presigned_get_expiry_sec": 900,
+        "presigned_put_expiry_sec": 300,
+        "allowed_extensions": [
+          ".avi",
+          ".jpeg",
+          ".jpg",
+          ".mkv",
+          ".mov",
+          ".mp4",
+          ".png"
+        ],
+        "timestamp_utc": "2026-12-21T13:45:36.070399+00:00"
+      },
+      "items_http_status": 200,
+      "items_summary": {
+        "total_items": 23,
+        "succeeded_count": 22,
+        "failed_count": 1,
+        "image_count": 19,
+        "video_count": 3,
+        "total_faces_detected": 52,
+        "total_plates_detected": 8,
+        "avg_image_latency_ms": 1586.96,
+        "avg_video_latency_ms": 27076.44
+      },
+      "presigned_get_http_status": 200,
+      "presigned_get_bytes": 493163,
+      "direct_s3_url": "https://face-blurring-media-24110162-2026.s3.us-east-1.amazonaws.com/output/e2e_img_09.jpg",
+      "direct_s3_http_status": 403,
+      "disallowed_upload_http_status": 400,
+      "disallowed_upload_response": {
+        "error": "Unsupported file extension '.exe'. Allowed extensions: .avi, .jpeg, .jpg, .mkv, .mov, .mp4, .png."
+      },
+      "presigned_put_http_status": 200,
+      "presigned_put_key": "input/e2e_presigned_img_01.jpg",
+      "presigned_put_execution": {
+        "execution_arn": "arn:aws:states:us-east-1:981887418173:execution:face-blurring-pipeline:blur-e2e_presigned_img_01-20261221T134547Z-592a35fe",
+        "execution_name": "blur-e2e_presigned_img_01-20261221T134547Z-592a35fe",
+        "status": "SUCCEEDED",
+        "start_date_utc": "2026-12-21T20:45:48.066000+07:00",
+        "stop_date_utc": "2026-12-21T20:45:49.973000+07:00",
+        "duration_ms": 1907.0,
+        "input": {
+          "bucket": "face-blurring-media-24110162-2026",
+          "key": "input/e2e_presigned_img_01.jpg",
+          "trigger_source": "s3_event",
+          "event_time": "2026-12-21T13:45:46.815Z",
+          "object_size": 274119
+        },
+        "output": {
+          "statusCode": 200,
+          "status": "SUCCEEDED",
+          "request_id": "a929f6b5-39a5-4751-a7e8-4a2f4da5dfde",
+          "processed_at_utc": "2026-12-21T13:45:49.854519+00:00",
+          "source_bucket": "face-blurring-media-24110162-2026",
+          "source_key": "input/e2e_presigned_img_01.jpg",
+          "output_key": "output/e2e_presigned_img_01.jpg",
+          "metadata_key": "metadata/e2e_presigned_img_01.json",
+          "image_width": 1024,
+          "image_height": 1280,
+          "input_bytes": 274119,
+          "output_bytes": 271070,
+          "blur_method": "gaussian",
+          "padding": 0.08,
+          "thresholds": {
+            "face_confidence": 80.0,
+            "label_confidence": 70.0,
+            "text_confidence": 70.0
+          },
+          "faces_detected": 1,
+          "plates_detected": 0,
+          "total_blurred_regions": 1,
+          "faces": [
+            {
+              "type": "face",
+              "source": "detect_faces",
+              "confidence": 100.0,
+              "bounding_box": {
+                "Left": 0.41703903675079346,
+                "Top": 0.16103997826576233,
+                "Width": 0.14555275440216064,
+                "Height": 0.16831707954406738
+              },
+              "pixel_box": {
+                "x1": 415,
+                "y1": 188,
+                "x2": 589,
+                "y2": 439
+              }
+            }
+          ],
+          "license_plates": [],
+          "metrics_ms": {
+            "rekognition_ms": 1111.69,
+            "blur_ms": 119.42,
+            "total_ms": 1315.31
+          }
+        },
+        "error": null,
+        "cause": null,
+        "states_visited": [
+          {
+            "id": 2,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:48.089000+07:00",
+            "state_name": "ValidateAndRoute",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 7,
+            "type": "ChoiceStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:48.409000+07:00",
+            "state_name": "RouteByMediaType",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 9,
+            "type": "TaskStateEntered",
+            "timestamp_utc": "2026-12-21T20:45:48.409000+07:00",
+            "state_name": "ProcessImage",
+            "error": null,
+            "cause": null
+          },
+          {
+            "id": 14,
+            "type": "ExecutionSucceeded",
+            "timestamp_utc": "2026-12-21T20:45:49.973000+07:00",
+            "state_name": null,
+            "error": null,
+            "cause": null
+          }
+        ]
+      },
+      "presigned_put_metadata": {
+        "status": "SUCCEEDED",
+        "request_id": "a929f6b5-39a5-4751-a7e8-4a2f4da5dfde",
+        "processed_at_utc": "2026-12-21T13:45:49.854519+00:00",
+        "source_bucket": "face-blurring-media-24110162-2026",
+        "source_key": "input/e2e_presigned_img_01.jpg",
+        "output_key": "output/e2e_presigned_img_01.jpg",
+        "metadata_key": "metadata/e2e_presigned_img_01.json",
+        "image_width": 1024,
+        "image_height": 1280,
+        "input_bytes": 274119,
+        "output_bytes": 271070,
+        "blur_method": "gaussian",
+        "padding": 0.08,
+        "thresholds": {
+          "face_confidence": 80.0,
+          "label_confidence": 70.0,
+          "text_confidence": 70.0
+        },
+        "faces_detected": 1,
+        "plates_detected": 0,
+        "total_blurred_regions": 1,
+        "faces": [
+          {
+            "type": "face",
+            "source": "detect_faces",
+            "confidence": 100.0,
+            "bounding_box": {
+              "Left": 0.41703903675079346,
+              "Top": 0.16103997826576233,
+              "Width": 0.14555275440216064,
+              "Height": 0.16831707954406738
+            },
+            "pixel_box": {
+              "x1": 415,
+              "y1": 188,
+              "x2": 589,
+              "y2": 439
+            }
+          }
+        ],
+        "license_plates": [],
+        "metrics_ms": {
+          "rekognition_ms": 1111.69,
+          "blur_ms": 119.42,
+          "total_ms": 1315.31
+        }
+      }
+    }
+  },
+  "cloudwatch_alarms": [
+    {
+      "alarm_name": "face-blurring-image-processor-errors",
+      "state_value": "OK",
+      "state_reason": "Threshold Crossed: no datapoints were received for 1 period and 1 missing datapoint was treated as [NonBreaching].",
+      "metric_name": "Errors",
+      "namespace": "AWS/Lambda",
+      "threshold": 1.0
+    },
+    {
+      "alarm_name": "face-blurring-sfn-executions-failed",
+      "state_value": "ALARM",
+      "state_reason": "Threshold Crossed: 1 datapoint [1.0 (21/12/26 13:38:00)] was greater than or equal to the threshold (1.0).",
+      "metric_name": "ExecutionsFailed",
+      "namespace": "AWS/States",
+      "threshold": 1.0
+    }
+  ]
+}

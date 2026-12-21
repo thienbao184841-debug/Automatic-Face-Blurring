@@ -641,6 +641,15 @@ Resources:
       Principal: "*"
       FunctionUrlAuthType: NONE
 
+  ApiViewerInvokeViaUrlPermission:
+    Type: AWS::Lambda::Permission
+    Condition: DeployOrchestration
+    Properties:
+      FunctionName: !Ref ApiViewerFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
   # ============================================================================
   # 5. Observability (Week 3 - CloudWatch Dashboard + 2 CloudWatch Alarms)
   # ============================================================================
