@@ -1,7 +1,9 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Automatic Face & License Plate Blurring Pipeline on AWS (Phase 1 - S3 Foundation + Week 2 Image & Video Processor Lambdas).
-  Compliant with AWS Academy Learner Lab constraints (us-east-1/us-west-2, LabRole only, Project/Owner tags).
+  Automatic Face & License Plate Blurring Pipeline on AWS (Phase 1 - Week 1 S3 Foundation,
+  Week 2 Image & Video Lambdas, Week 3 Step Functions Orchestration, Presigned URL API,
+  CloudWatch Dashboard & Alarms). Compliant with AWS Academy Learner Lab constraints
+  (us-east-1/us-west-2, LabRole only, Project/Owner tags, S3 Block Public Access ON).
 
 Parameters:
   ProjectName:
@@ -47,6 +49,21 @@ Parameters:
     Default: ""
     Description: S3 key chua ma nguon video_processor Lambda zip trong MediaBucket
 
+  TriggerCodeS3Key:
+    Type: String
+    Default: ""
+    Description: S3 key chua ma nguon trigger Lambda zip trong MediaBucket
+
+  RouterCodeS3Key:
+    Type: String
+    Default: ""
+    Description: S3 key chua ma nguon router Lambda zip trong MediaBucket
+
+  ApiViewerCodeS3Key:
+    Type: String
+    Default: ""
+    Description: S3 key chua ma nguon api_viewer Lambda zip trong MediaBucket
+
 Conditions:
   DeployImageProcessor: !And
     - !Not [!Equals [!Ref LayerS3Key, ""]]
@@ -57,7 +74,19 @@ Conditions:
     - !Not [!Equals [!Ref FfmpegLayerS3Key, ""]]
     - !Not [!Equals [!Ref VideoCodeS3Key, ""]]
 
+  DeployOrchestration: !And
+    - !Condition DeployVideoProcessor
+    - !Not [!Equals [!Ref TriggerCodeS3Key, ""]]
+    - !Not [!Equals [!Ref RouterCodeS3Key, ""]]
+    - !Not [!Equals [!Ref ApiViewerCodeS3Key, ""]]
+
 Resources:
+  # ============================================================================
+  # 1. Storage Foundation (Amazon S3 - Private + AES256 + CORS + S3 Event input/)
+  #    Note: Lambdas reference bucket name via !Sub "face-blurring-media-${BucketSuffix}"
+  #    so MediaBucket can attach NotificationConfiguration -> TriggerFunction with
+  #    ZERO circular dependency.
+  # ============================================================================
   MediaBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -71,6 +100,38 @@ Resources:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - Id: AllowWebUiPresignedAccess
+            AllowedOrigins:
+              - "*"
+            AllowedMethods:
+              - GET
+              - PUT
+              - HEAD
+            AllowedHeaders:
+              - "*"
+            ExposedHeaders:
+              - ETag
+              - Content-Length
+              - Content-Type
+            MaxAge: 3600
+      NotificationConfiguration: !If
+        - DeployOrchestration
+        - LambdaConfigurations:
+            - Event: s3:ObjectCreated:*
+              Filter:
+                S3Key:
+                  Rules:
+                    - Name: prefix
+                      Value: input/
+              # Select index 0 guarantees TriggerS3InvokePermission is created BEFORE
+              # MediaBucket attaches NotificationConfiguration without an unconditional DependsOn.
+              Function: !Select
+                - 0
+                - - !GetAtt TriggerFunction.Arn
+                  - !Ref TriggerS3InvokePermission
+        - !Ref AWS::NoValue
       LifecycleConfiguration:
         Rules:
           - Id: CleanupTempAndIncompleteUploads
@@ -89,6 +150,9 @@ Resources:
         - Key: Phase
           Value: Phase1
 
+  # ============================================================================
+  # 2. Lambda Layers (Pillow Python 3.12 + FFmpeg Static Linux amd64)
+  # ============================================================================
   PillowLayer:
     Type: AWS::Lambda::LayerVersion
     Condition: DeployImageProcessor
@@ -100,7 +164,7 @@ Resources:
       CompatibleArchitectures:
         - x86_64
       Content:
-        S3Bucket: !Ref MediaBucket
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
         S3Key: !Ref LayerS3Key
 
   FfmpegLayer:
@@ -114,9 +178,12 @@ Resources:
       CompatibleArchitectures:
         - x86_64
       Content:
-        S3Bucket: !Ref MediaBucket
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
         S3Key: !Ref FfmpegLayerS3Key
 
+  # ============================================================================
+  # 3. Processing Lambdas (Week 2 - Image Processor & Video Processor)
+  # ============================================================================
   ImageProcessorLogGroup:
     Type: AWS::Logs::LogGroup
     Condition: DeployImageProcessor
@@ -150,11 +217,11 @@ Resources:
       Layers:
         - !Ref PillowLayer
       Code:
-        S3Bucket: !Ref MediaBucket
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
         S3Key: !Ref CodeS3Key
       Environment:
         Variables:
-          BUCKET_NAME: !Ref MediaBucket
+          BUCKET_NAME: !Sub "face-blurring-media-${BucketSuffix}"
           INPUT_PREFIX: "input/"
           OUTPUT_PREFIX: "output/"
           METADATA_PREFIX: "metadata/"
@@ -209,11 +276,11 @@ Resources:
         - !Ref PillowLayer
         - !Ref FfmpegLayer
       Code:
-        S3Bucket: !Ref MediaBucket
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
         S3Key: !Ref VideoCodeS3Key
       Environment:
         Variables:
-          BUCKET_NAME: !Ref MediaBucket
+          BUCKET_NAME: !Sub "face-blurring-media-${BucketSuffix}"
           INPUT_PREFIX: "input/"
           OUTPUT_PREFIX: "output/"
           METADATA_PREFIX: "metadata/"
@@ -223,6 +290,499 @@ Resources:
           FACE_CONFIDENCE: "80.0"
           LABEL_CONFIDENCE: "70.0"
           TEXT_CONFIDENCE: "70.0"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  # ============================================================================
+  # 4. Orchestration & Viewer API (Week 3 - Router, Step Functions, Trigger, API)
+  # ============================================================================
+  RouterLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: DeployOrchestration
+    Properties:
+      LogGroupName: /aws/lambda/face-blurring-router
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  RouterFunction:
+    Type: AWS::Lambda::Function
+    Condition: DeployOrchestration
+    DependsOn: RouterLogGroup
+    Properties:
+      FunctionName: face-blurring-router
+      Description: Validates S3 media size/extension for Step Functions routing and records failure metadata on Catch
+      Runtime: python3.12
+      Architectures:
+        - x86_64
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 30
+      Code:
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
+        S3Key: !Ref RouterCodeS3Key
+      Environment:
+        Variables:
+          BUCKET_NAME: !Sub "face-blurring-media-${BucketSuffix}"
+          INPUT_PREFIX: "input/"
+          METADATA_PREFIX: "metadata/"
+          MAX_IMAGE_BYTES: "15728640"
+          MAX_VIDEO_BYTES: "52428800"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  BlurPipelineStateMachine:
+    Type: AWS::StepFunctions::StateMachine
+    Condition: DeployOrchestration
+    Properties:
+      StateMachineName: face-blurring-pipeline
+      StateMachineType: STANDARD
+      RoleArn: !Ref LabRoleArn
+      DefinitionSubstitutions:
+        RouterFunctionArn: !GetAtt RouterFunction.Arn
+        ImageProcessorFunctionArn: !GetAtt ImageProcessorFunction.Arn
+        VideoProcessorFunctionArn: !GetAtt VideoProcessorFunction.Arn
+      DefinitionString: |
+        {
+          "Comment": "Automatic Face & License Plate Blurring Pipeline (Validate -> Choice -> Image/Video with Retry & Catch)",
+          "StartAt": "ValidateAndRoute",
+          "States": {
+            "ValidateAndRoute": {
+              "Type": "Task",
+              "Resource": "${RouterFunctionArn}",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.error",
+                  "Next": "MarkFailureAction"
+                }
+              ],
+              "Next": "RouteByMediaType"
+            },
+            "RouteByMediaType": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.media_type",
+                  "StringEquals": "IMAGE",
+                  "Next": "ProcessImage"
+                },
+                {
+                  "Variable": "$.media_type",
+                  "StringEquals": "VIDEO",
+                  "Next": "ProcessVideo"
+                }
+              ],
+              "Default": "MarkFailureAction"
+            },
+            "ProcessImage": {
+              "Type": "Task",
+              "Resource": "${ImageProcessorFunctionArn}",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Rekognition.ThrottlingException",
+                    "Rekognition.ProvisionedThroughputExceededException",
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.error",
+                  "Next": "MarkFailureAction"
+                }
+              ],
+              "End": true
+            },
+            "ProcessVideo": {
+              "Type": "Task",
+              "Resource": "${VideoProcessorFunctionArn}",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Rekognition.ThrottlingException",
+                    "Rekognition.ProvisionedThroughputExceededException",
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 3,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.error",
+                  "Next": "MarkFailureAction"
+                }
+              ],
+              "End": true
+            },
+            "MarkFailureAction": {
+              "Type": "Pass",
+              "Result": "record_failure",
+              "ResultPath": "$.action",
+              "Next": "RecordFailure"
+            },
+            "RecordFailure": {
+              "Type": "Task",
+              "Resource": "${RouterFunctionArn}",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Next": "PipelineFailed"
+            },
+            "PipelineFailed": {
+              "Type": "Fail",
+              "Error": "PipelineExecutionFailed",
+              "Cause": "Unsupported media file or processing error recorded to S3 metadata/*.error.json and CloudWatch Logs."
+            }
+          }
+        }
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  TriggerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: DeployOrchestration
+    Properties:
+      LogGroupName: /aws/lambda/face-blurring-trigger
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  TriggerFunction:
+    Type: AWS::Lambda::Function
+    Condition: DeployOrchestration
+    DependsOn: TriggerLogGroup
+    Properties:
+      FunctionName: face-blurring-trigger
+      Description: Triggered by S3 input/ uploads to start AWS Step Functions face-blurring-pipeline executions
+      Runtime: python3.12
+      Architectures:
+        - x86_64
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 30
+      Code:
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
+        S3Key: !Ref TriggerCodeS3Key
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref BlurPipelineStateMachine
+          INPUT_PREFIX: "input/"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  TriggerS3InvokePermission:
+    Type: AWS::Lambda::Permission
+    Condition: DeployOrchestration
+    Properties:
+      FunctionName: !Ref TriggerFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:aws:s3:::face-blurring-media-${BucketSuffix}"
+
+  ApiViewerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: DeployOrchestration
+    Properties:
+      LogGroupName: /aws/lambda/face-blurring-api-viewer
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  ApiViewerFunction:
+    Type: AWS::Lambda::Function
+    Condition: DeployOrchestration
+    DependsOn: ApiViewerLogGroup
+    Properties:
+      FunctionName: face-blurring-api-viewer
+      Description: Serves /health, /items (15m Presigned GET URLs), and /upload-url (5m Presigned PUT URL) for Before/After UI
+      Runtime: python3.12
+      Architectures:
+        - x86_64
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      MemorySize: 256
+      Timeout: 30
+      Code:
+        S3Bucket: !Sub "face-blurring-media-${BucketSuffix}"
+        S3Key: !Ref ApiViewerCodeS3Key
+      Environment:
+        Variables:
+          BUCKET_NAME: !Sub "face-blurring-media-${BucketSuffix}"
+          INPUT_PREFIX: "input/"
+          OUTPUT_PREFIX: "output/"
+          METADATA_PREFIX: "metadata/"
+          PRESIGNED_EXPIRY_SEC: "900"
+          UPLOAD_URL_EXPIRY_SEC: "300"
+          # Lambda Function URL Cors below injects Access-Control-Allow-Origin; disable duplicate header in Lambda
+          INCLUDE_CORS_HEADERS: "false"
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  ApiViewerUrl:
+    Type: AWS::Lambda::Url
+    Condition: DeployOrchestration
+    Properties:
+      TargetFunctionArn: !GetAtt ApiViewerFunction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+        AllowHeaders:
+          - content-type
+          - authorization
+          - x-requested-with
+        MaxAge: 3600
+
+  ApiViewerUrlPermission:
+    Type: AWS::Lambda::Permission
+    Condition: DeployOrchestration
+    Properties:
+      FunctionName: !Ref ApiViewerFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  # ============================================================================
+  # 5. Observability (Week 3 - CloudWatch Dashboard + 2 CloudWatch Alarms)
+  # ============================================================================
+  OperationsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Condition: DeployOrchestration
+    Properties:
+      DashboardName: face-blurring-operations
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Lambda Invocations (All 5 Pipeline Functions)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${TriggerFunction}"],
+                  [".", ".", ".", "${RouterFunction}"],
+                  [".", ".", ".", "${ImageProcessorFunction}"],
+                  [".", ".", ".", "${VideoProcessorFunction}"],
+                  [".", ".", ".", "${ApiViewerFunction}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Processing Duration (Avg & p95 ms)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${ImageProcessorFunction}", { "stat": "Average", "label": "image_processor Avg" }],
+                  ["AWS/Lambda", "Duration", "FunctionName", "${ImageProcessorFunction}", { "stat": "p95", "label": "image_processor p95" }],
+                  ["AWS/Lambda", "Duration", "FunctionName", "${VideoProcessorFunction}", { "stat": "Average", "label": "video_processor Avg" }],
+                  ["AWS/Lambda", "Duration", "FunctionName", "${VideoProcessorFunction}", { "stat": "p95", "label": "video_processor p95" }]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Lambda Errors (All 5 Pipeline Functions)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Errors", "FunctionName", "${TriggerFunction}"],
+                  [".", ".", ".", "${RouterFunction}"],
+                  [".", ".", ".", "${ImageProcessorFunction}"],
+                  [".", ".", ".", "${VideoProcessorFunction}"],
+                  [".", ".", ".", "${ApiViewerFunction}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 6,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Step Functions Executions (Started / Succeeded / Failed)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/States", "ExecutionsStarted", "StateMachineArn", "${BlurPipelineStateMachine}"],
+                  [".", "ExecutionsSucceeded", ".", "${BlurPipelineStateMachine}"],
+                  [".", "ExecutionsFailed", ".", "${BlurPipelineStateMachine}"]
+                ]
+              }
+            }
+          ]
+        }
+
+  ImageProcessorErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: DeployOrchestration
+    Properties:
+      AlarmName: face-blurring-image-processor-errors
+      AlarmDescription: Triggers when face-blurring-image-processor records >= 1 Lambda error in 5 minutes
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ImageProcessorFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Phase
+          Value: Phase1
+
+  StepFunctionsFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: DeployOrchestration
+    Properties:
+      AlarmName: face-blurring-sfn-executions-failed
+      AlarmDescription: Triggers when Step Functions face-blurring-pipeline has >= 1 failed execution in 5 minutes
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions:
+        - Name: StateMachineArn
+          Value: !Ref BlurPipelineStateMachine
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
       Tags:
         - Key: Project
           Value: !Ref ProjectName
@@ -293,3 +853,43 @@ Outputs:
     Condition: DeployVideoProcessor
     Description: Ten CloudWatch Log Group cua video_processor (Retention 14 ngay)
     Value: !Ref VideoProcessorLogGroup
+
+  StateMachineArn:
+    Condition: DeployOrchestration
+    Description: ARN cua AWS Step Functions State Machine (face-blurring-pipeline)
+    Value: !Ref BlurPipelineStateMachine
+
+  TriggerFunctionName:
+    Condition: DeployOrchestration
+    Description: Ten AWS Lambda function trigger S3 Event -> Step Functions
+    Value: !Ref TriggerFunction
+
+  RouterFunctionName:
+    Condition: DeployOrchestration
+    Description: Ten AWS Lambda function router kiem tra & ghi nhan loi
+    Value: !Ref RouterFunction
+
+  ApiViewerFunctionName:
+    Condition: DeployOrchestration
+    Description: Ten AWS Lambda function cap Presigned URL cho Web UI
+    Value: !Ref ApiViewerFunction
+
+  ApiViewerUrl:
+    Condition: DeployOrchestration
+    Description: Lambda Function URL cua api_viewer (GET /health, GET /items, POST /upload-url)
+    Value: !GetAtt ApiViewerUrl.FunctionUrl
+
+  CloudWatchDashboardName:
+    Condition: DeployOrchestration
+    Description: Ten Amazon CloudWatch Dashboard giam sat he thong
+    Value: !Ref OperationsDashboard
+
+  ImageProcessorErrorAlarmName:
+    Condition: DeployOrchestration
+    Description: Ten CloudWatch Alarm canh bao loi image_processor Lambda
+    Value: !Ref ImageProcessorErrorAlarm
+
+  StepFunctionsFailedAlarmName:
+    Condition: DeployOrchestration
+    Description: Ten CloudWatch Alarm canh bao execution failed tren Step Functions
+    Value: !Ref StepFunctionsFailedAlarm

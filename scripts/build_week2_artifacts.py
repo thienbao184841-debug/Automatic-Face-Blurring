@@ -1,10 +1,13 @@
-"""Build Week 2 AWS Lambda deployment artifacts (Image + Video pipelines).
+"""Build AWS Lambda deployment artifacts (Week 2 Image/Video + Week 3 Orchestration/API).
 
 Produces under `build/`:
 - pillow-layer.zip        : Pillow wheel for AWS Lambda Linux x86_64 (Python 3.12) under `python/`
 - ffmpeg-layer.zip        : Static Linux amd64 FFmpeg binary under `bin/ffmpeg` (mode 0755)
 - image-processor.zip     : `src/image_processor/*.py` at archive root
 - video-processor.zip     : `src/video_processor/handler.py` + reused `blur_utils.py` at root
+- trigger.zip             : `src/trigger/*.py` at archive root (S3 Event -> Step Functions)
+- router.zip              : `src/router/*.py` at archive root (Validate/Route + RecordFailure)
+- api-viewer.zip          : `src/api_viewer/*.py` at archive root (Presigned URL API)
 - artifacts_manifest.json : File sizes and SHA-256 hashes for deterministic S3 uploads
 """
 
@@ -27,6 +30,9 @@ BUILD_DIR = REPO_ROOT / "build"
 CACHE_DIR = BUILD_DIR / "cache"
 SRC_IMAGE_PROCESSOR_DIR = REPO_ROOT / "src" / "image_processor"
 SRC_VIDEO_PROCESSOR_DIR = REPO_ROOT / "src" / "video_processor"
+SRC_TRIGGER_DIR = REPO_ROOT / "src" / "trigger"
+SRC_ROUTER_DIR = REPO_ROOT / "src" / "router"
+SRC_API_VIEWER_DIR = REPO_ROOT / "src" / "api_viewer"
 
 PILLOW_SPEC = "pillow==11.1.0"
 TARGET_PYTHON_VERSION = "3.12"
@@ -163,7 +169,6 @@ def _ensure_ffmpeg_binary() -> Path:
     if not extracted or not cached_bin.exists():
         raise RuntimeError("Could not locate `ffmpeg` executable inside downloaded archive!")
 
-    # Verify ELF magic header (Linux binary)
     magic = cached_bin.read_bytes()[:4]
     if magic != b"\x7fELF":
         raise RuntimeError(f"Extracted ffmpeg binary is not a valid Linux ELF executable: {magic!r}")
@@ -189,11 +194,11 @@ def build_ffmpeg_layer(out_zip: Path) -> dict:
     return {"file": out_zip.name, "size_bytes": out_zip.stat().st_size, "sha256": sha, "entries": 1}
 
 
-def build_image_processor_zip(out_zip: Path) -> dict:
-    """Package `src/image_processor/*.py` at archive root for Lambda `handler.lambda_handler`."""
-    py_files = sorted(SRC_IMAGE_PROCESSOR_DIR.glob("*.py"))
+def build_simple_lambda_zip(src_dir: Path, out_zip: Path, required_files: tuple[str, ...] = ("handler.py",)) -> dict:
+    """Package all `*.py` files in `src_dir` at archive root for Lambda `handler.lambda_handler`."""
+    py_files = sorted(src_dir.glob("*.py"))
     if not py_files:
-        raise RuntimeError(f"No Python files found in {SRC_IMAGE_PROCESSOR_DIR}")
+        raise RuntimeError(f"No Python files found in {src_dir}")
 
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for file_path in py_files:
@@ -201,13 +206,23 @@ def build_image_processor_zip(out_zip: Path) -> dict:
 
     with zipfile.ZipFile(out_zip, "r") as zf:
         names = zf.namelist()
-        if "handler.py" not in names or "blur_utils.py" not in names:
-            raise RuntimeError(f"Missing handler.py or blur_utils.py in {out_zip}: {names}")
+        missing = [req for req in required_files if req not in names]
+        if missing:
+            raise RuntimeError(f"Missing required files {missing} in {out_zip}: {names}")
 
     sha = _sha256_file(out_zip)
     size_kb = round(out_zip.stat().st_size / 1024.0, 2)
     print(f"[build] Created {out_zip.relative_to(REPO_ROOT)} ({size_kb} KB, {len(names)} files, sha256={sha[:12]})")
     return {"file": out_zip.name, "size_bytes": out_zip.stat().st_size, "sha256": sha, "entries": len(names)}
+
+
+def build_image_processor_zip(out_zip: Path) -> dict:
+    """Package `src/image_processor/*.py` at archive root for Lambda `handler.lambda_handler`."""
+    return build_simple_lambda_zip(
+        SRC_IMAGE_PROCESSOR_DIR,
+        out_zip,
+        required_files=("handler.py", "blur_utils.py"),
+    )
 
 
 def build_video_processor_zip(out_zip: Path) -> dict:
@@ -241,6 +256,9 @@ def main() -> None:
     ffmpeg_zip = BUILD_DIR / "ffmpeg-layer.zip"
     image_zip = BUILD_DIR / "image-processor.zip"
     video_zip = BUILD_DIR / "video-processor.zip"
+    trigger_zip = BUILD_DIR / "trigger.zip"
+    router_zip = BUILD_DIR / "router.zip"
+    api_viewer_zip = BUILD_DIR / "api-viewer.zip"
 
     manifest = {
         "python_version": TARGET_PYTHON_VERSION,
@@ -250,6 +268,9 @@ def main() -> None:
         "ffmpeg_layer": build_ffmpeg_layer(ffmpeg_zip),
         "image_processor": build_image_processor_zip(image_zip),
         "video_processor": build_video_processor_zip(video_zip),
+        "trigger": build_simple_lambda_zip(SRC_TRIGGER_DIR, trigger_zip),
+        "router": build_simple_lambda_zip(SRC_ROUTER_DIR, router_zip),
+        "api_viewer": build_simple_lambda_zip(SRC_API_VIEWER_DIR, api_viewer_zip),
     }
 
     manifest_path = BUILD_DIR / "artifacts_manifest.json"
