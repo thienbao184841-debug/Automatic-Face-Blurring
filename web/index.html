@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automatic Face &amp; License Plate Blurring — Before / After Viewer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --card: #151f33;
+      --card-hover: #1b2842;
+      --border: #26344f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%, #060a14 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+    }
+
+    .badge.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .badge.info {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+
+    .badge.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .badge.err {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Config + Upload Row */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .api-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      flex: 1;
+      min-width: 240px;
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #27354d;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .helper-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Upload area */
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-input-wrap {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      background: #0b1222;
+      color: var(--muted);
+      border: 1px dashed #3b527a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      min-height: 20px;
+      color: var(--muted);
+    }
+
+    .upload-status.active {
+      color: #7dd3fc;
+    }
+
+    .upload-status.success {
+      color: #6ee7b7;
+    }
+
+    .upload-status.error {
+      color: #fda4af;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Main workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Sidebar list */
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      max-height: 780px;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1526;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .search-box {
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+    }
+
+    .item-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .item-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .item-card:hover {
+      background: var(--card-hover);
+      border-color: #3b527a;
+    }
+
+    .item-card.active {
+      background: rgba(14, 165, 233, 0.14);
+      border-color: var(--accent);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 0.87rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pill {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .pill-img { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .pill-vid { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .pill-err { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Viewer Stage */
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      min-height: 540px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .stage-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .stage-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Before / After Image Slider */
+    .compare-shell {
+      position: relative;
+      width: 100%;
+      background: #070c18;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .compare-stage {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+      max-height: 560px;
+      overflow: hidden;
+      cursor: ew-resize;
+    }
+
+    .compare-stage img {
+      display: block;
+      width: 100%;
+      max-height: 560px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .compare-after-layer {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .corner-tag {
+      position: absolute;
+      top: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(8px);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .corner-before {
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(248, 250, 252, 0.25);
+      color: #f8fafc;
+    }
+
+    .corner-after {
+      right: 12px;
+      background: rgba(16, 185, 129, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .slider-controls input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Video side-by-side */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .video-box {
+      background: #070c18;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .video-box video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+      background: #000;
+    }
+
+    .video-sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .video-sync-bar input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--violet);
+    }
+
+    /* Error view */
+    .error-box {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: 12px;
+      padding: 18px;
+      color: #fecdd3;
+    }
+
+    .error-box h3 {
+      color: #fda4af;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    /* Metadata Grid */
+    .meta-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .meta-stat {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meta-stat .k {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .meta-stat .v {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    details {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    pre {
+      margin-top: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 72px 24px;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1120px) {
+      .control-grid,
+      .workspace,
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sidebar {
+        max-height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>Automatic Face &amp; License Plate Blurring — Before / After Viewer</h1>
+        <p>AWS Serverless Privacy Pipeline (S3 Event &rarr; Step Functions &rarr; Rekognition &rarr; Pillow/FFmpeg &rarr; Presigned URL) &bull; Trần Thiên Bảo (24110162)</p>
+      </div>
+      <div class="badge-row">
+        <span id="healthBadge" class="badge warn"><span class="dot"></span> Chưa kết nối API</span>
+        <span class="badge info">S3 Block Public Access: ON</span>
+        <span class="badge info">Presigned GET: 15 phút</span>
+      </div>
+    </header>
+
+    <!-- API Config + Direct Presigned Upload -->
+    <section class="control-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>1. Kết nối API Viewer (Lambda Function URL / HTTP API)</span>
+          <span id="bucketBadge" style="font-size:0.75rem;color:var(--muted);text-transform:none;"></span>
+        </div>
+        <div class="api-bar">
+          <input
+            id="apiUrlInput"
+            type="url"
+            placeholder="https://xxxxxxxxxx.lambda-url.us-east-1.on.aws"
+            autocomplete="off"
+          />
+          <button id="connectBtn" class="btn btn-primary" type="button">Kết nối &amp; Tải danh sách</button>
+          <button id="refreshBtn" class="btn btn-secondary" type="button">Làm mới</button>
+        </div>
+        <div class="helper-text">
+          URL được lưu tự động vào <code>localStorage</code> (hoặc truyền qua tham số <code>?api=https://...</code>). Không sử dụng AWS credentials trên trình duyệt.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>2. Upload trực tiếp qua Presigned PUT URL (Tự chạy Step Functions)</span>
+        </div>
+        <div class="upload-row">
+          <div class="file-input-wrap">
+            <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.mp4,.mov,.mkv,.avi" />
+          </div>
+          <button id="uploadBtn" class="btn btn-emerald" type="button">Upload &amp; Xử lý</button>
+        </div>
+        <div id="uploadStatus" class="upload-status">
+          Chọn ảnh (.jpg, .png &le; 15 MB) hoặc video (.mp4, .mov &le; 50 MB) để upload thẳng vào <code>s3://.../input/</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng đối tượng</div>
+        <div id="kpiTotal" class="kpi-value">—</div>
+        <div id="kpiBreakdown" class="kpi-sub">Ảnh: — &bull; Video: — &bull; Lỗi: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Khuôn mặt đã làm mờ</div>
+        <div id="kpiFaces" class="kpi-value">—</div>
+        <div class="kpi-sub">Rekognition DetectFaces (&ge; 80%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Biển số đã làm mờ</div>
+        <div id="kpiPlates" class="kpi-value">—</div>
+        <div class="kpi-sub">DetectLabels + DetectText + Regex</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Độ trễ TB (Ảnh)</div>
+        <div id="kpiImgLatency" class="kpi-value">—</div>
+        <div class="kpi-sub">Padding 8% &bull; Adaptive Gaussian</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Độ trễ TB (Video)</div>
+        <div id="kpiVidLatency" class="kpi-value">—</div>
+        <div class="kpi-sub">Padding 15% &bull; Sample 2 fps</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="panel-title">
+          <span>Danh sách kết quả</span>
+          <span id="listCountBadge" style="font-size:0.78rem;color:var(--muted);">0 mục</span>
+        </div>
+        <div class="filter-tabs">
+          <button class="tab-btn active" data-filter="ALL" type="button">Tất cả</button>
+          <button class="tab-btn" data-filter="IMAGE" type="button">Ảnh</button>
+          <button class="tab-btn" data-filter="VIDEO" type="button">Video</button>
+          <button class="tab-btn" data-filter="FAILED" type="button">Lỗi</button>
+        </div>
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="Tìm theo tên file (vd: img_09, vid_01)..." />
+        </div>
+        <div id="itemList" class="item-list">
+          <div class="empty-state" style="padding:32px 10px;">
+            Nhập API Viewer URL và nhấn <strong>Kết nối &amp; Tải danh sách</strong>.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Comparison Stage -->
+      <section class="stage">
+        <div id="emptyStage" class="empty-state">
+          <h3>Chưa chọn tệp để so sánh Before / After</h3>
+          <p>Kết nối API Viewer để tải danh sách ảnh/video đã xử lý bằng Presigned URL, sau đó chọn một mục bên trái hoặc upload tệp mới.</p>
+        </div>
+
+        <div id="activeStage" class="hidden">
+          <div class="stage-header">
+            <div>
+              <div id="stageTitle" class="stage-title">—</div>
+              <div id="stageSub" class="stage-sub">—</div>
+            </div>
+            <div class="stage-actions">
+              <a id="downloadOutputBtn" class="btn btn-primary hidden" target="_blank" rel="noopener noreferrer">Tải bản đã làm mờ</a>
+              <a id="openOriginalBtn" class="btn btn-secondary hidden" target="_blank" rel="noopener noreferrer">Mở bản gốc</a>
+            </div>
+          </div>
+
+          <!-- IMAGE BEFORE / AFTER SLIDER -->
+          <div id="imageViewer" class="hidden">
+            <div class="compare-shell">
+              <div id="compareStage" class="compare-stage">
+                <img id="beforeImg" alt="Ảnh gốc (Before)" />
+                <div id="afterLayer" class="compare-after-layer">
+                  <img id="afterImg" alt="Ảnh đã làm mờ (After)" />
+                </div>
+                <div id="compareDivider" class="compare-divider"></div>
+                <div id="compareHandle" class="compare-handle">&harr;</div>
+                <span class="corner-tag corner-before">BEFORE (Gốc)</span>
+                <span class="corner-tag corner-after">AFTER (Đã làm mờ)</span>
+              </div>
+            </div>
+            <div class="slider-controls">
+              <button class="btn btn-secondary" type="button" onclick="setSliderPct(0)">100% After</button>
+              <button class="btn btn-secondary" type="button" onclick="setSliderPct(50)">50 / 50</button>
+              <button class="btn btn-secondary" type="button" onclick="setSliderPct(100)">100% Before</button>
+              <input id="sliderRange" type="range" min="0" max="100" value="50" aria-label="Before/After Split Position" />
+              <span id="sliderPctLabel" style="font-size:0.84rem;font-weight:700;min-width:44px;text-align:right;">50%</span>
+            </div>
+          </div>
+
+          <!-- VIDEO SIDE-BY-SIDE SYNC PLAYER -->
+          <div id="videoViewer" class="hidden">
+            <div class="video-grid">
+              <div class="video-box">
+                <div class="video-box-head">
+                  <span>BEFORE — Video gốc</span>
+                  <span style="color:var(--muted);">S3 input/</span>
+                </div>
+                <video id="beforeVideo" controls playsinline preload="metadata"></video>
+              </div>
+              <div class="video-box">
+                <div class="video-box-head">
+                  <span style="color:#6ee7b7;">AFTER — Video đã làm mờ</span>
+                  <span id="videoSavedBadge" class="pill pill-vid">Sample 2 fps</span>
+                </div>
+                <video id="afterVideo" controls playsinline preload="metadata"></video>
+              </div>
+            </div>
+            <div class="video-sync-bar">
+              <button id="syncPlayBtn" class="btn btn-primary" type="button">Play / Pause đồng bộ</button>
+              <button id="syncRestartBtn" class="btn btn-secondary" type="button">Phát lại từ 0:00</button>
+              <button id="syncSpeedBtn" class="btn btn-secondary" type="button">Tốc độ: 1x</button>
+              <input id="videoScrubber" type="range" min="0" max="100" value="0" step="0.1" aria-label="Synchronized video timeline" />
+              <span id="videoTimeLabel" style="font-size:0.82rem;color:var(--muted);min-width:86px;text-align:right;">0.0s / 0.0s</span>
+            </div>
+          </div>
+
+          <!-- ERROR / CATCH VIEW -->
+          <div id="errorViewer" class="error-box hidden">
+            <h3>Step Functions Catch / Unsupported Media</h3>
+            <p id="errorReasonText" style="font-size:0.92rem;margin-bottom:8px;">—</p>
+            <p id="errorMetaKeyText" style="font-size:0.8rem;color:#fda4af;"></p>
+          </div>
+
+          <!-- DETAILED METADATA PANEL -->
+          <div class="meta-section">
+            <div id="metaGrid" class="meta-grid"></div>
+            <details>
+              <summary>Xem chi tiết JSON Metadata (S3 metadata/*.json)</summary>
+              <pre id="rawJsonPre">{}</pre>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "face_blurring_api_url";
+    let allItems = [];
+    let activeFilter = "ALL";
+    let selectedItemId = null;
+    let sliderPct = 50;
+    let isDragging = false;
+    let videoRate = 1.0;
+
+    const els = {
+      apiUrlInput: document.getElementById("apiUrlInput"),
+      connectBtn: document.getElementById("connectBtn"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      healthBadge: document.getElementById("healthBadge"),
+      bucketBadge: document.getElementById("bucketBadge"),
+      fileInput: document.getElementById("fileInput"),
+      uploadBtn: document.getElementById("uploadBtn"),
+      uploadStatus: document.getElementById("uploadStatus"),
+      kpiTotal: document.getElementById("kpiTotal"),
+      kpiBreakdown: document.getElementById("kpiBreakdown"),
+      kpiFaces: document.getElementById("kpiFaces"),
+      kpiPlates: document.getElementById("kpiPlates"),
+      kpiImgLatency: document.getElementById("kpiImgLatency"),
+      kpiVidLatency: document.getElementById("kpiVidLatency"),
+      listCountBadge: document.getElementById("listCountBadge"),
+      searchInput: document.getElementById("searchInput"),
+      itemList: document.getElementById("itemList"),
+      emptyStage: document.getElementById("emptyStage"),
+      activeStage: document.getElementById("activeStage"),
+      stageTitle: document.getElementById("stageTitle"),
+      stageSub: document.getElementById("stageSub"),
+      downloadOutputBtn: document.getElementById("downloadOutputBtn"),
+      openOriginalBtn: document.getElementById("openOriginalBtn"),
+      imageViewer: document.getElementById("imageViewer"),
+      compareStage: document.getElementById("compareStage"),
+      beforeImg: document.getElementById("beforeImg"),
+      afterImg: document.getElementById("afterImg"),
+      afterLayer: document.getElementById("afterLayer"),
+      compareDivider: document.getElementById("compareDivider"),
+      compareHandle: document.getElementById("compareHandle"),
+      sliderRange: document.getElementById("sliderRange"),
+      sliderPctLabel: document.getElementById("sliderPctLabel"),
+      videoViewer: document.getElementById("videoViewer"),
+      beforeVideo: document.getElementById("beforeVideo"),
+      afterVideo: document.getElementById("afterVideo"),
+      videoSavedBadge: document.getElementById("videoSavedBadge"),
+      syncPlayBtn: document.getElementById("syncPlayBtn"),
+      syncRestartBtn: document.getElementById("syncRestartBtn"),
+      syncSpeedBtn: document.getElementById("syncSpeedBtn"),
+      videoScrubber: document.getElementById("videoScrubber"),
+      videoTimeLabel: document.getElementById("videoTimeLabel"),
+      errorViewer: document.getElementById("errorViewer"),
+      errorReasonText: document.getElementById("errorReasonText"),
+      errorMetaKeyText: document.getElementById("errorMetaKeyText"),
+      metaGrid: document.getElementById("metaGrid"),
+      rawJsonPre: document.getElementById("rawJsonPre"),
+    };
+
+    function getApiBase() {
+      return els.apiUrlInput.value.trim().replace(/\/+$/, "");
+    }
+
+    function setHealthBadge(state, text) {
+      els.healthBadge.className = `badge ${state}`;
+      els.healthBadge.innerHTML = `<span class="dot"></span> ${escapeHtml(text)}`;
+    }
+
+    function setUploadStatus(text, cls = "") {
+      els.uploadStatus.textContent = text;
+      els.uploadStatus.className = `upload-status ${cls}`.trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtMs(ms) {
+      if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return "—";
+      const val = Number(ms);
+      return val >= 1000 ? `${(val / 1000).toFixed(2)} s` : `${Math.round(val)} ms`;
+    }
+
+    function setSliderPct(pct) {
+      sliderPct = Math.max(0, Math.min(100, Number(pct)));
+      els.afterLayer.style.clipPath = `inset(0 0 0 ${sliderPct}%)`;
+      els.compareDivider.style.left = `${sliderPct}%`;
+      els.compareHandle.style.left = `${sliderPct}%`;
+      els.sliderRange.value = String(Math.round(sliderPct));
+      els.sliderPctLabel.textContent = `${Math.round(sliderPct)}%`;
+    }
+    window.setSliderPct = setSliderPct;
+
+    function updateSliderFromPointer(clientX) {
+      const rect = els.compareStage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setSliderPct(pct);
+    }
+
+    els.compareStage.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      els.compareStage.setPointerCapture(e.pointerId);
+      updateSliderFromPointer(e.clientX);
+    });
+    els.compareStage.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      updateSliderFromPointer(e.clientX);
+    });
+    els.compareStage.addEventListener("pointerup", () => { isDragging = false; });
+    els.compareStage.addEventListener("pointercancel", () => { isDragging = false; });
+    els.sliderRange.addEventListener("input", (e) => setSliderPct(e.target.value));
+
+    // Synchronized video controls
+    function syncPlayPause() {
+      const v1 = els.beforeVideo;
+      const v2 = els.afterVideo;
+      if (v1.paused || v2.paused) {
+        const t = Math.min(v1.currentTime || 0, v2.currentTime || 0);
+        v1.currentTime = t;
+        v2.currentTime = t;
+        v1.playbackRate = videoRate;
+        v2.playbackRate = videoRate;
+        Promise.allSettled([v1.play(), v2.play()]);
+      } else {
+        v1.pause();
+        v2.pause();
+      }
+    }
+
+    els.syncPlayBtn.addEventListener("click", syncPlayPause);
+    els.syncRestartBtn.addEventListener("click", () => {
+      els.beforeVideo.currentTime = 0;
+      els.afterVideo.currentTime = 0;
+      els.videoScrubber.value = "0";
+      Promise.allSettled([els.beforeVideo.play(), els.afterVideo.play()]);
+    });
+    els.syncSpeedBtn.addEventListener("click", () => {
+      videoRate = videoRate === 1.0 ? 0.5 : 1.0;
+      els.beforeVideo.playbackRate = videoRate;
+      els.afterVideo.playbackRate = videoRate;
+      els.syncSpeedBtn.textContent = `Tốc độ: ${videoRate}x`;
+    });
+    els.videoScrubber.addEventListener("input", (e) => {
+      const dur = els.beforeVideo.duration || els.afterVideo.duration || 0;
+      if (dur > 0) {
+        const target = (Number(e.target.value) / 100) * dur;
+        els.beforeVideo.currentTime = target;
+        els.afterVideo.currentTime = target;
+      }
+    });
+    els.beforeVideo.addEventListener("timeupdate", () => {
+      const dur = els.beforeVideo.duration || 0;
+      const cur = els.beforeVideo.currentTime || 0;
+      if (dur > 0) {
+        els.videoScrubber.value = String((cur / dur) * 100);
+        els.videoTimeLabel.textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
+      }
+      if (!els.beforeVideo.paused && Math.abs(els.afterVideo.currentTime - cur) > 0.25) {
+        els.afterVideo.currentTime = cur;
+      }
+    });
+
+    async function checkHealth(baseUrl) {
+      const res = await fetch(`${baseUrl}/health`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setHealthBadge("ok", `Online • ${data.region || "us-east-1"}`);
+      els.bucketBadge.textContent = data.bucket ? `Bucket: ${data.bucket}` : "";
+      return data;
+    }
+
+    async function loadItems(autoSelectId = null) {
+      const baseUrl = getApiBase();
+      if (!baseUrl) {
+        setHealthBadge("warn", "Vui lòng nhập API URL");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, baseUrl);
+      els.connectBtn.disabled = true;
+      els.refreshBtn.disabled = true;
+      setHealthBadge("info", "Đang kết nối...");
+
+      try {
+        await checkHealth(baseUrl);
+        const res = await fetch(`${baseUrl}/items`);
+        if (!res.ok) throw new Error(`GET /items HTTP ${res.status}`);
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+        renderSummary(data.summary || {});
+        renderList();
+
+        if (autoSelectId) {
+          const found = allItems.find((i) => i.id === autoSelectId || i.metadata_key === autoSelectId || i.source_key === autoSelectId);
+          if (found) selectItem(found.id);
+        } else if (selectedItemId && allItems.some((i) => i.id === selectedItemId)) {
+          selectItem(selectedItemId);
+        } else if (allItems.length > 0) {
+          const firstOk = allItems.find((i) => i.status === "SUCCEEDED") || allItems[0];
+          selectItem(firstOk.id);
+        }
+      } catch (err) {
+        setHealthBadge("err", `Lỗi kết nối: ${err.message}`);
+      } finally {
+        els.connectBtn.disabled = false;
+        els.refreshBtn.disabled = false;
+      }
+    }
+
+    function renderSummary(s) {
+      els.kpiTotal.textContent = s.total_items ?? allItems.length;
+      els.kpiBreakdown.textContent = `Ảnh: ${s.image_count ?? 0} • Video: ${s.video_count ?? 0} • Lỗi: ${s.failed_count ?? 0}`;
+      els.kpiFaces.textContent = s.total_faces_detected ?? 0;
+      els.kpiPlates.textContent = s.total_plates_detected ?? 0;
+      els.kpiImgLatency.textContent = fmtMs(s.avg_image_latency_ms);
+      els.kpiVidLatency.textContent = fmtMs(s.avg_video_latency_ms);
+    }
+
+    function getFilteredItems() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      return allItems.filter((item) => {
+        if (activeFilter === "IMAGE" && item.media_type !== "IMAGE") return false;
+        if (activeFilter === "VIDEO" && item.media_type !== "VIDEO") return false;
+        if (activeFilter === "FAILED" && item.status !== "FAILED") return false;
+        if (q && !(item.name || "").toLowerCase().includes(q) && !(item.source_key || "").toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredItems();
+      els.listCountBadge.textContent = `${filtered.length} mục`;
+
+      if (filtered.length === 0) {
+        els.itemList.innerHTML = `<div class="empty-state" style="padding:28px 10px;">Không có mục nào khớp bộ lọc.</div>`;
+        return;
+      }
+
+      els.itemList.innerHTML = filtered
+        .map((item) => {
+          const isFailed = item.status === "FAILED";
+          const pillCls = isFailed ? "pill-err" : item.media_type === "VIDEO" ? "pill-vid" : "pill-img";
+          const pillText = isFailed ? "FAILED" : item.media_type;
+          const faces = item.media_type === "VIDEO" ? (item.max_faces_per_frame ?? 0) : (item.faces_detected ?? 0);
+          const plates = item.media_type === "VIDEO" ? (item.max_plates_per_frame ?? 0) : (item.plates_detected ?? 0);
+          const latency = fmtMs(item.metrics_ms?.total_ms);
+          const activeCls = item.id === selectedItemId ? "active" : "";
+
+          return `
+            <div class="item-card ${activeCls}" data-id="${escapeHtml(item.id)}">
+              <div class="item-top">
+                <div class="item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                <span class="pill ${pillCls}">${escapeHtml(pillText)}</span>
+              </div>
+              <div class="item-meta">
+                ${
+                  isFailed
+                    ? `<span style="color:#fda4af;">${escapeHtml((item.reason || "Lỗi xử lý").slice(0, 62))}</span>`
+                    : `<span>Mặt: <strong>${faces}</strong></span><span>Biển số: <strong>${plates}</strong></span><span>${latency}</span>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      els.itemList.querySelectorAll(".item-card").forEach((card) => {
+        card.addEventListener("click", () => selectItem(card.dataset.id));
+      });
+    }
+
+    function selectItem(id) {
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+      selectedItemId = id;
+      renderList();
+
+      els.emptyStage.classList.add("hidden");
+      els.activeStage.classList.remove("hidden");
+
+      els.stageTitle.textContent = item.name || item.source_key || item.metadata_key;
+      els.stageSub.textContent = `${item.media_type} • ${item.status} • ${item.timestamp_utc || ""} • ${item.source_key || ""}`;
+
+      // Stop any running video before switching
+      els.beforeVideo.pause();
+      els.afterVideo.pause();
+
+      els.imageViewer.classList.add("hidden");
+      els.videoViewer.classList.add("hidden");
+      els.errorViewer.classList.add("hidden");
+      els.downloadOutputBtn.classList.add("hidden");
+      els.openOriginalBtn.classList.add("hidden");
+
+      if (item.source_url) {
+        els.openOriginalBtn.href = item.source_url;
+        els.openOriginalBtn.classList.remove("hidden");
+      }
+      if (item.output_url) {
+        els.downloadOutputBtn.href = item.output_url;
+        els.downloadOutputBtn.classList.remove("hidden");
+      }
+
+      if (item.status === "FAILED") {
+        els.errorViewer.classList.remove("hidden");
+        els.errorReasonText.textContent = item.reason || "Pipeline failed without detailed reason.";
+        els.errorMetaKeyText.textContent = `Error metadata S3 key: ${item.metadata_key}`;
+      } else if (item.media_type === "VIDEO") {
+        els.videoViewer.classList.remove("hidden");
+        els.beforeVideo.src = item.source_url || "";
+        els.afterVideo.src = item.output_url || "";
+        els.videoScrubber.value = "0";
+        els.videoTimeLabel.textContent = "0.0s / 0.0s";
+        const saved = item.rekognition_calls_saved_pct;
+        els.videoSavedBadge.textContent =
+          saved !== null && saved !== undefined
+            ? `Sample ${item.sample_fps || 2} fps • Tiết kiệm ${saved}% API`
+            : `Sample ${item.sample_fps || 2} fps`;
+      } else {
+        els.imageViewer.classList.remove("hidden");
+        els.beforeImg.src = item.source_url || "";
+        els.afterImg.src = item.output_url || "";
+        setSliderPct(50);
+      }
+
+      renderMetadataCards(item);
+      els.rawJsonPre.textContent = JSON.stringify(item.metadata || item, null, 2);
+    }
+
+    function renderMetadataCards(item) {
+      const m = item.metadata || {};
+      const cards = [];
+
+      if (item.status === "FAILED") {
+        cards.push(["Trạng thái", "FAILED"]);
+        cards.push(["Giai đoạn", m.stage || "validation"]);
+        cards.push(["Loại tệp", item.media_type]);
+        cards.push(["Dung lượng", m.size_bytes != null ? `${m.size_bytes} B` : "—"]);
+      } else if (item.media_type === "VIDEO") {
+        cards.push(["Max khuôn mặt/frame", item.max_faces_per_frame ?? 0]);
+        cards.push(["Max biển số/frame", item.max_plates_per_frame ?? 0]);
+        cards.push(["Tổng frame / Keyframes", `${m.total_frames ?? "—"} / ${m.sampled_keyframes ?? "—"}`]);
+        cards.push(["Tiết kiệm Rekognition", m.rekognition_calls_saved_pct != null ? `-${m.rekognition_calls_saved_pct}%` : "—"]);
+        cards.push(["Padding / Blur", `${Math.round((item.padding ?? 0.15) * 100)}% • ${item.blur_method || "gaussian"}`]);
+        cards.push(["Tổng thời gian", fmtMs(m.metrics_ms?.total_ms)]);
+        cards.push(["Độ phân giải / FPS", `${m.video_width || "?"}×${m.video_height || "?"} @ ${m.source_fps || "?"}fps`]);
+        cards.push(["Biển số đọc được", (item.unique_plate_texts || []).join(", ") || "Không có"]);
+      } else {
+        const plateTexts = (m.license_plates || []).map((p) => p.text).filter(Boolean);
+        cards.push(["Khuôn mặt phát hiện", item.faces_detected ?? 0]);
+        cards.push(["Biển số phát hiện", item.plates_detected ?? 0]);
+        cards.push(["Padding / Blur", `${Math.round((item.padding ?? 0.08) * 100)}% • ${item.blur_method || "gaussian"}`]);
+        cards.push(["Tổng thời gian", fmtMs(m.metrics_ms?.total_ms)]);
+        cards.push(["Rekognition API", fmtMs(m.metrics_ms?.rekognition_ms)]);
+        cards.push(["Pillow Blur", fmtMs(m.metrics_ms?.blur_ms)]);
+        cards.push(["Độ phân giải", `${m.image_width || "?"}×${m.image_height || "?"}`]);
+        cards.push(["Biển số đọc được", plateTexts.join(", ") || "Không có"]);
+      }
+
+      els.metaGrid.innerHTML = cards
+        .map(([k, v]) => `<div class="meta-stat"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`)
+        .join("");
+    }
+
+    async function handleUpload() {
+      const baseUrl = getApiBase();
+      const file = els.fileInput.files?.[0];
+      if (!baseUrl) {
+        setUploadStatus("Vui lòng nhập API Viewer URL trước khi upload.", "error");
+        return;
+      }
+      if (!file) {
+        setUploadStatus("Vui lòng chọn một tệp ảnh hoặc video trước.", "error");
+        return;
+      }
+
+      els.uploadBtn.disabled = true;
+      setUploadStatus(`Đang xin Presigned PUT URL cho ${file.name}...`, "active");
+
+      try {
+        const contentType = file.type || "application/octet-stream";
+        const reqRes = await fetch(`${baseUrl}/upload-url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: file.name, content_type: contentType }),
+        });
+        const reqData = await reqRes.json();
+        if (!reqRes.ok) {
+          throw new Error(reqData.error || `HTTP ${reqRes.status}`);
+        }
+
+        setUploadStatus(`Đang tải ${file.name} trực tiếp lên S3 (${reqData.key})...`, "active");
+        const putRes = await fetch(reqData.upload_url, {
+          method: "PUT",
+          headers: { "Content-Type": reqData.content_type },
+          body: file,
+        });
+        if (!putRes.ok) {
+          throw new Error(`S3 PUT thất bại (HTTP ${putRes.status})`);
+        }
+
+        setUploadStatus(
+          `Upload thành công! S3 Event đã kích hoạt Step Functions cho ${reqData.key}. Đang chờ xử lý...`,
+          "active"
+        );
+
+        const expectedMeta = reqData.expected_metadata_key;
+        const maxAttempts = reqData.media_type === "VIDEO" ? 30 : 15;
+        let found = false;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          await new Promise((r) => setTimeout(r, 3000));
+          setUploadStatus(
+            `Đang chờ Step Functions xử lý ${reqData.filename}... (${attempt * 3}s)`,
+            "active"
+          );
+          const listRes = await fetch(`${baseUrl}/items`);
+          if (!listRes.ok) continue;
+          const listData = await listRes.json();
+          const items = listData.items || [];
+          const match = items.find(
+            (x) =>
+              x.metadata_key === expectedMeta ||
+              x.source_key === reqData.key
+          );
+          if (match) {
+            allItems = items;
+            renderSummary(listData.summary || {});
+            renderList();
+            selectItem(match.id);
+            setUploadStatus(
+              `Hoàn tất! ${match.name} đã được xử lý tự động (${match.status}).`,
+              match.status === "SUCCEEDED" ? "success" : "error"
+            );
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          setUploadStatus(
+            `Đã upload ${reqData.key}. Step Functions vẫn đang chạy — nhấn "Làm mới" sau vài giây.`,
+            "active"
+          );
+          await loadItems();
+        }
+      } catch (err) {
+        setUploadStatus(`Upload lỗi: ${err.message}`, "error");
+      } finally {
+        els.uploadBtn.disabled = false;
+      }
+    }
+
+    // Event wiring
+    els.connectBtn.addEventListener("click", () => loadItems());
+    els.refreshBtn.addEventListener("click", () => loadItems());
+    els.uploadBtn.addEventListener("click", handleUpload);
+    els.searchInput.addEventListener("input", renderList);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    // Auto-init from ?api=... query param or localStorage
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const queryApi = params.get("api");
+      const savedApi = localStorage.getItem(STORAGE_KEY);
+      const initialApi = queryApi || savedApi || "";
+      if (initialApi) {
+        els.apiUrlInput.value = initialApi;
+        loadItems();
+      }
+    })();
+  </script>
+</body>
+</html>
