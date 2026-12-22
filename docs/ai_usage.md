@@ -4,16 +4,16 @@ Theo quy định của môn học, tài liệu này ghi nhận **minh bạch** v
 
 ---
 
-## 1. Phân công vai trò tổng quát (Tuần 1 – Tuần 2)
+## 1. Phân công vai trò tổng quát (Tuần 1 – Tuần 3)
 - **Vai trò của sinh viên (Quản lý dự án, Thiết kế định hướng & Kiểm duyệt):**
   - Cung cấp yêu cầu đề tài, xác định mục tiêu Phase 1 (4 tuần), lập kế hoạch phân rã công việc từng tuần và đối chiếu toàn bộ ràng buộc bắt buộc của AWS Learner Lab + nhận xét GVHD.
-  - Quản lý tài khoản GitHub (`thienbao184841-debug/Automatic-Face-Blurring`), tài khoản trường và phiên làm việc AWS Academy Learner Lab.
-  - Phê duyệt phương án kiến trúc **Serverless-first**, quyết định chọn **AWS CloudFormation** (thay Terraform sau lỗi SCP), phê duyệt thiết kế Lambda Layer (Pillow + FFmpeg static), ngưỡng lọc biển số và chiến lược tối ưu video 2 fps.
-  - Rà soát, chỉnh sửa thông tin cá nhân, kiểm duyệt trực quan kết quả Before/After (18 ảnh + 2 video), đối chiếu CloudWatch logs & ảnh minh chứng AWS Console và nắm rõ mã nguồn/cấu hình để giải thích khi thi vấn đáp.
+  - Quản lý tài khoản GitHub (`thienbao184841-debug/Automatic-Face-Blurring`), tài khoản trường và các phiên làm việc AWS Academy Learner Lab.
+  - Phê duyệt phương án kiến trúc **Serverless-first**, quyết định chọn **AWS CloudFormation** (thay Terraform sau lỗi SCP), phê duyệt thiết kế Lambda Layer (Pillow + FFmpeg static), ngưỡng lọc biển số, chiến lược tối ưu video 2 fps, luồng điều phối **Step Functions (`Retry`/`Catch`)**, cơ chế bảo mật **Presigned URL (`Block Public Access = ON`)** và thiết kế thí nghiệm **Multi-Scale 3 cấu hình**.
+  - Rà soát, chỉnh sửa thông tin cá nhân, kiểm duyệt trực quan kết quả Before/After (18 ảnh, 2 video, thí nghiệm Multi-Scale, Web UI Slider), đối chiếu CloudWatch Dashboard/Alarms/Logs & chi phí cuối phiên trên AWS Console, và nắm vững toàn bộ mã nguồn/cấu hình phục vụ thi vấn đáp.
 - **Vai trò của AI Agent (Hỗ trợ lập trình, đóng gói, chạy kiểm thử & soạn tài liệu):**
   - Tổng hợp checklist ràng buộc, đề xuất lộ trình chi tiết và ghi chú kỹ thuật dịch vụ AWS.
-  - Hỗ trợ viết mã Python (`blur_utils.py`, `image_processor`, `video_processor`), bộ 15 unit tests, script build Layer (Pillow + FFmpeg Linux amd64), script batch test 18 ảnh / 2 video, và template IaC CloudFormation (`iac/template.yaml`, `deploy.ps1`, `destroy.ps1`).
-  - Hỗ trợ thao tác cấu hình môi trường, triển khai stack lên AWS Learner Lab, chạy kiểm thử, trích xuất CloudWatch logs, chụp ảnh minh chứng Console và tổng hợp báo cáo/đóng gói bài nộp theo chỉ đạo của sinh viên.
+  - Hỗ trợ viết mã Python (`blur_utils.py`, `image_processor`, `video_processor`, `trigger`, `router`, `api_viewer`), giao diện tĩnh `web/index.html`, bộ **29 unit tests**, script build Layers/zips, script batch test, script E2E Step Functions, script benchmark Multi-Scale và template IaC CloudFormation (`iac/template.yaml`, `deploy.ps1`, `destroy.ps1`).
+  - Hỗ trợ thao tác cấu hình môi trường, triển khai stack lên AWS Learner Lab, chạy kiểm thử thực tế, trích xuất CloudWatch logs, chụp ảnh minh chứng Console/Web UI và tổng hợp báo cáo/đóng gói bài nộp theo chỉ đạo của sinh viên.
 
 ---
 
@@ -30,4 +30,8 @@ Theo quy định của môn học, tài liệu này ghi nhận **minh bạch** v
 | 2 | `scripts/build_week2_artifacts.py`, `iac/template.yaml`, `iac/deploy.ps1` | Antigravity AI (Gemini) | Tạo script build Pillow Layer (`py3.12 x86_64`) & FFmpeg static Layer (`Linux amd64`), mở rộng CloudFormation thêm 2 Lambda + 2 Log Groups + 2 Layers | Chỉ đạo tuân thủ 100% `LabRole` & tags `Project`/`Owner`, quản lý phiên AWS Learner Lab và xác nhận deploy `UPDATE_COMPLETE` trên Console |
 | 2 | `src/video_processor/handler.py`, `scripts/run_week2_batch_test.py`, `scripts/run_week2_video_test.py` | Antigravity AI (Gemini) | Viết Lambda xử lý video (FFmpeg + lấy mẫu 2 fps, padding 15%), script batch test 18 ảnh + 2 video, ghép 6 ảnh Before/After và xuất CloudWatch logs | Kiểm tra trực quan toàn bộ 6 ảnh ghép Before/After, xác nhận 3/3 `edge_no_target` trả về rỗng, đối chiếu CloudWatch logs & chi phí trên AWS Console |
 | 2 | `docs/week2_report.md`, `docs/worklog/week2.md` | Antigravity AI (Gemini) | Tổng hợp báo cáo Markdown Tuần 2 (bảng 18 ảnh, 2 video, CloudWatch logs, commit links), worklog và đóng gói ZIP < 5 MB | Rà soát toàn bộ số liệu thực tế, kiểm tra giới hạn file nộp & khai báo AI minh bạch trước khi nộp |
-| | *(Cập nhật tiếp ở Tuần 3–4)* | | | |
+| 3 | `src/router/handler.py`, `src/trigger/handler.py`, `src/api_viewer/handler.py`, `web/index.html`, `tests/test_week3_components.py` | Antigravity AI (Gemini) | Viết 3 Lambda điều phối/API (validate size/extension, `RecordFailure`, S3 trigger, Presigned GET/PUT URL + CORS), giao diện Before/After Slider + Video Sync và 14 unit tests | Thiết kế yêu cầu luồng tự động & giao diện từ góp ý GVHD Tuần 2, kiểm chứng 29/29 unit tests pass và duyệt commit `693b9c9` |
+| 3 | `scripts/build_week2_artifacts.py`, `iac/template.yaml`, `iac/deploy.ps1` | Antigravity AI (Gemini) | Mở rộng build 7 artifacts và CloudFormation thêm S3 Event Notification (0 circular dependency), S3 CORS, Step Functions (`Retry`/`Catch`), Lambda Function URL (`InvokedViaFunctionUrl`), CloudWatch Dashboard & 2 Alarms | Quản lý phiên AWS Learner Lab, xác nhận tuân thủ 100% `LabRole` & tags `Project`/`Owner`, kiểm tra `UPDATE_COMPLETE` trên Console |
+| 3 | `scripts/run_week3_e2e_test.py`, `scripts/run_week3_multiscale_experiment.py` | Antigravity AI (Gemini) | Viết & chạy kiểm thử sống E2E Step Functions (Image/Video/Catch/Presigned 200 vs Direct 403) và thí nghiệm Multi-Scale 3 cấu hình (`img_13`–`15`, `img_16`, `img_09`/`img_08`) | Theo dõi chạy thật trên AWS Learner Lab, kiểm duyệt trực quan Web UI Before/After Slider, ảnh ghép Multi-Scale, 7 ảnh minh chứng Console & chi phí cuối phiên (`$0.31`) |
+| 3 | `docs/week3_report.md`, `docs/worklog/week3.md`, `README.md` | Antigravity AI (Gemini) | Tổng hợp báo cáo Markdown Tuần 3, worklog, cập nhật `README.md`, đóng gói `24110162_TranThienBao_Tuan3.zip` (< 5 MB) và hỗ trợ nộp bài | Rà soát toàn bộ số liệu thực tế, link commit, ảnh minh chứng và khai báo AI minh bạch trước khi nộp |
+| | *(Cập nhật tiếp ở Tuần 4)* | | | |
