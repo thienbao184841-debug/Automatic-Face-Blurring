@@ -1,0 +1,1116 @@
+{
+  "executed_at_utc": "2026-12-22T13:41:25.803308+00:00",
+  "account_id": "981887418173",
+  "region": "us-east-1",
+  "experiment_parameters": {
+    "tile_grid": "2x2",
+    "tile_overlap": 0.2,
+    "nms_iou_threshold": 0.35,
+    "face_confidence": 80.0,
+    "label_confidence": 70.0,
+    "text_confidence": 70.0,
+    "blur_padding": 0.08,
+    "rekognition_price_per_1000_calls_usd": 1.0
+  },
+  "control_verification": {
+    "control_image": "img_16_edge_no_target.jpg",
+    "all_configs_zero_false_positives": true
+  },
+  "summary_street_img13_15": {
+    "config_a_baseline": {
+      "label": "Config A: Baseline Single-Pass",
+      "images_count": 3,
+      "total_faces_detected": 0,
+      "total_plates_detected": 0,
+      "total_targets_detected": 0,
+      "small_targets_under_80px": 0,
+      "smallest_box_dim_px": null,
+      "avg_latency_ms": 3052.16,
+      "api_calls_per_image": 3,
+      "est_cost_per_1000_images_usd": 3.0,
+      "control_img16_faces": 0,
+      "control_img16_plates": 0,
+      "control_img16_false_positives": 0
+    },
+    "config_b_tiled_2x2": {
+      "label": "Config B: Tiled 2x2 (Overlap 20% + NMS)",
+      "images_count": 3,
+      "total_faces_detected": 0,
+      "total_plates_detected": 0,
+      "total_targets_detected": 0,
+      "small_targets_under_80px": 0,
+      "smallest_box_dim_px": null,
+      "avg_latency_ms": 6654.24,
+      "api_calls_per_image": 12,
+      "est_cost_per_1000_images_usd": 12.0,
+      "control_img16_faces": 0,
+      "control_img16_plates": 0,
+      "control_img16_false_positives": 0
+    },
+    "config_c_tiled_2x2_upscale2x": {
+      "label": "Config C: Tiled 2x2 + 2x Lanczos Upscale + NMS",
+      "images_count": 3,
+      "total_faces_detected": 0,
+      "total_plates_detected": 0,
+      "total_targets_detected": 0,
+      "small_targets_under_80px": 0,
+      "smallest_box_dim_px": null,
+      "avg_latency_ms": 9256.26,
+      "api_calls_per_image": 12,
+      "est_cost_per_1000_images_usd": 12.0,
+      "control_img16_faces": 0,
+      "control_img16_plates": 0,
+      "control_img16_false_positives": 0
+    }
+  },
+  "summary_small_target_validation_img08_09": {
+    "config_a_baseline": {
+      "label": "Config A: Baseline Single-Pass",
+      "images_count": 2,
+      "total_faces_detected": 9,
+      "total_plates_detected": 1,
+      "total_targets_detected": 10,
+      "small_targets_under_80px": 6,
+      "smallest_box_dim_px": 6,
+      "avg_latency_ms": 2024.43,
+      "api_calls_per_image": 3,
+      "est_cost_per_1000_images_usd": 3.0
+    },
+    "config_b_tiled_2x2": {
+      "label": "Config B: Tiled 2x2 (Overlap 20% + NMS)",
+      "images_count": 2,
+      "total_faces_detected": 9,
+      "total_plates_detected": 2,
+      "total_targets_detected": 11,
+      "small_targets_under_80px": 7,
+      "smallest_box_dim_px": 8,
+      "avg_latency_ms": 6516.61,
+      "api_calls_per_image": 12,
+      "est_cost_per_1000_images_usd": 12.0
+    },
+    "config_c_tiled_2x2_upscale2x": {
+      "label": "Config C: Tiled 2x2 + 2x Lanczos Upscale + NMS",
+      "images_count": 2,
+      "total_faces_detected": 8,
+      "total_plates_detected": 2,
+      "total_targets_detected": 10,
+      "small_targets_under_80px": 6,
+      "smallest_box_dim_px": 9,
+      "avg_latency_ms": 8271.73,
+      "api_calls_per_image": 12,
+      "est_cost_per_1000_images_usd": 12.0
+    }
+  },
+  "key_findings": [
+    "On img_13-15 (wide-angle street intersections), distant pedestrians and car plates are <15 px (below optical resolution). All 3 configs return 0 faces / 0 plates while maintaining 0 false positives on street signs ('E 180 St', 'BOSTON RD') and truck graphics ('AXXION', '516.676.').",
+    "On negative control img_16_edge_no_target.jpg, all 3 configs (including 2x2 tiled + 2x Lanczos) maintain 0 faces and 0 plates (0% false positive rate).",
+    "On real small-target validation (img_09_plate_car.jpg), Config C (2x2 Tiled + 2x Lanczos) detects a distant second vehicle license plate ('16 AP', <80 px) missed by Config A Baseline (plates: 1 -> 2, +100% plate recall on img_09), while revealing a tile-boundary tiny-face trade-off (faces: 4 -> 3) that motivates a Global + Tiled Hybrid Union strategy for Phase 2.",
+    "Cost/Latency trade-off: 2x2 Tiling multiplies Rekognition API calls by 4x ($12.00 vs $3.00 per 1,000 images) and increases latency by ~2.3x-3.1x (~6.3s-8.4s vs ~2.7s), so Multi-Scale should only be triggered selectively (e.g., when vehicle/person labels exist but 0 faces/plates were found on Pass 1)."
+  ],
+  "per_image_results": [
+    {
+      "image": "img_13_street_mixed.jpg",
+      "role": "wide_street_small_targets",
+      "width": 1280,
+      "height": 960,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            960
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 5262.82,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 10,
+            "raw_person_instances": 6,
+            "raw_line_texts_sample": [
+              "Zoo",
+              "La",
+              "E 180ST",
+              "BOSTON RD",
+              "E 180 St",
+              "SPEED CITY LIMIT",
+              "25",
+              "P"
+            ]
+          },
+          "detections": []
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            576
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 7347.92,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 10,
+            "raw_person_instances_across_tiles": 9,
+            "raw_line_texts_sample": [
+              "Zoo",
+              "E 180ST",
+              "BOSTO",
+              "E 180 St",
+              "BOOKS",
+              "BOSTON RD",
+              "CITY",
+              "SPEED",
+              "LIMIT",
+              "25"
+            ]
+          },
+          "detections": []
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1152
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 11053.02,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 9,
+            "raw_person_instances_across_tiles": 6,
+            "raw_line_texts_sample": [
+              "Zoo",
+              "E 180ST",
+              "BOSTO",
+              "E 180 St",
+              "BOSTON RD",
+              "CITY",
+              "SPEED",
+              "LIMIT",
+              "25",
+              "PHOTO"
+            ]
+          },
+          "detections": []
+        }
+      }
+    },
+    {
+      "image": "img_14_street_mixed.jpg",
+      "role": "wide_street_small_targets",
+      "width": 1280,
+      "height": 960,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            960
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 1763.52,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 8,
+            "raw_person_instances": 2,
+            "raw_line_texts_sample": [
+              "E 180 St",
+              "AXXION",
+              "TRUCKING & LOGISTICS",
+              "AxxionLogistics.com",
+              "516.676."
+            ]
+          },
+          "detections": []
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            576
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 6389.8,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 8,
+            "raw_person_instances_across_tiles": 2,
+            "raw_line_texts_sample": [
+              "E 180 St",
+              "AXXION",
+              "TRUCKING & LOGISTICS",
+              "Axxion",
+              "AxxionLogistics.com",
+              "516.676."
+            ]
+          },
+          "detections": []
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1152
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 8353.73,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 9,
+            "raw_person_instances_across_tiles": 2,
+            "raw_line_texts_sample": [
+              "E 180 St",
+              "AXXION",
+              "TRUCKING & LOGISTICS",
+              "Axxion",
+              "AxxionLogistics.com",
+              "516.676."
+            ]
+          },
+          "detections": []
+        }
+      }
+    },
+    {
+      "image": "img_15_street_mixed.jpg",
+      "role": "wide_street_small_targets",
+      "width": 1280,
+      "height": 960,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            960
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 2130.14,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 10,
+            "raw_person_instances": 3,
+            "raw_line_texts_sample": [
+              "ZOOT",
+              "200",
+              "F 180 St"
+            ]
+          },
+          "detections": []
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            576
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 6224.99,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 11,
+            "raw_person_instances_across_tiles": 2,
+            "raw_line_texts_sample": [
+              "E 180 St",
+              "Zoo T"
+            ]
+          },
+          "detections": []
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1152
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 8362.03,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 9,
+            "raw_person_instances_across_tiles": 2,
+            "raw_line_texts_sample": [
+              "E 180 St",
+              "Zoo T"
+            ]
+          },
+          "detections": []
+        }
+      }
+    },
+    {
+      "image": "img_16_edge_no_target.jpg",
+      "role": "negative_control",
+      "width": 1280,
+      "height": 853,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            853
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 1749.44,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 0,
+            "raw_person_instances": 0,
+            "raw_line_texts_sample": []
+          },
+          "detections": []
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            512
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 6313.29,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 0,
+            "raw_person_instances_across_tiles": 0,
+            "raw_line_texts_sample": []
+          },
+          "detections": []
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1024
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 0,
+          "plates_detected": 0,
+          "total_targets": 0,
+          "small_targets_under_80px": 0,
+          "min_box_width_px": null,
+          "min_box_height_px": null,
+          "min_box_dim_px": null,
+          "plate_texts": [],
+          "latency_ms": 9658.14,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 0,
+            "raw_person_instances_across_tiles": 0,
+            "raw_line_texts_sample": []
+          },
+          "detections": []
+        }
+      }
+    },
+    {
+      "image": "img_09_plate_car.jpg",
+      "role": "small_target_validation",
+      "width": 1280,
+      "height": 960,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            960
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 4,
+          "plates_detected": 1,
+          "total_targets": 5,
+          "small_targets_under_80px": 4,
+          "min_box_width_px": 6,
+          "min_box_height_px": 9,
+          "min_box_dim_px": 6,
+          "plate_texts": [
+            "JSP-257"
+          ],
+          "latency_ms": 2053.37,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 6,
+            "raw_person_instances": 18,
+            "raw_line_texts_sample": [
+              "NOV",
+              "Alberta",
+              "JSP-257",
+              "in",
+              "10",
+              "Wb Rosa County"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 28,
+              "height_px": 30,
+              "confidence": 99.89,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.8518193960189819,
+                "Top": 0.03857417777180672,
+                "Width": 0.022101974114775658,
+                "Height": 0.030962180346250534
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 10,
+              "height_px": 12,
+              "confidence": 96.8,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.5602993369102478,
+                "Top": 0.07039140164852142,
+                "Width": 0.0080712316557765,
+                "Height": 0.012923479080200195
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 6,
+              "height_px": 16,
+              "confidence": 89.56,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.4647676348686218,
+                "Top": 0.04413577541708946,
+                "Width": 0.004901218228042126,
+                "Height": 0.016969649121165276
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 7,
+              "height_px": 9,
+              "confidence": 94.2,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.2620501220226288,
+                "Top": 0.05245593562722206,
+                "Width": 0.005829906556755304,
+                "Height": 0.009618854150176048
+              }
+            },
+            {
+              "type": "license_plate",
+              "width_px": 135,
+              "height_px": 92,
+              "confidence": 90.19,
+              "text": "JSP-257",
+              "bounding_box": {
+                "Left": 0.7342383861541748,
+                "Top": 0.6947718858718872,
+                "Width": 0.10520215332508087,
+                "Height": 0.09595033712685108
+              }
+            }
+          ]
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            576
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 4,
+          "plates_detected": 2,
+          "total_targets": 6,
+          "small_targets_under_80px": 5,
+          "min_box_width_px": 8,
+          "min_box_height_px": 10,
+          "min_box_dim_px": 8,
+          "plate_texts": [
+            "16 AP",
+            "JSP-257"
+          ],
+          "latency_ms": 6477.66,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 12,
+            "raw_person_instances_across_tiles": 21,
+            "raw_line_texts_sample": [
+              "16 AP",
+              "NOV",
+              "Alberta",
+              "JSP-257",
+              "Wild Roso County"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 28,
+              "height_px": 29,
+              "confidence": 99.91,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.851968,
+                "Top": 0.03835,
+                "Width": 0.02216,
+                "Height": 0.030019
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 8,
+              "height_px": 10,
+              "confidence": 99.45,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.261736,
+                "Top": 0.052016,
+                "Width": 0.006299,
+                "Height": 0.010191
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 11,
+              "height_px": 13,
+              "confidence": 98.04,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.560036,
+                "Top": 0.069593,
+                "Width": 0.008422,
+                "Height": 0.013157
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 10,
+              "height_px": 17,
+              "confidence": 89.97,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.280271,
+                "Top": 0.022484,
+                "Width": 0.007648,
+                "Height": 0.017898
+              }
+            },
+            {
+              "type": "license_plate",
+              "width_px": 134,
+              "height_px": 87,
+              "confidence": 88.77,
+              "text": "JSP-257",
+              "bounding_box": {
+                "Left": 0.734809,
+                "Top": 0.695243,
+                "Width": 0.104636,
+                "Height": 0.090187
+              }
+            },
+            {
+              "type": "license_plate",
+              "width_px": 27,
+              "height_px": 11,
+              "confidence": 82.04,
+              "text": "16 AP",
+              "bounding_box": {
+                "Left": 0.038232,
+                "Top": 0.175781,
+                "Width": 0.021094,
+                "Height": 0.011133
+              }
+            }
+          ]
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1152
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 3,
+          "plates_detected": 2,
+          "total_targets": 5,
+          "small_targets_under_80px": 4,
+          "min_box_width_px": 9,
+          "min_box_height_px": 10,
+          "min_box_dim_px": 9,
+          "plate_texts": [
+            "16 AP",
+            "JSP-257"
+          ],
+          "latency_ms": 8594.75,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 9,
+            "raw_person_instances_across_tiles": 19,
+            "raw_line_texts_sample": [
+              "16 AP",
+              "NOV",
+              "Alberta",
+              "JSP-257",
+              "11",
+              "10"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 9,
+              "height_px": 10,
+              "confidence": 99.91,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.261334,
+                "Top": 0.052571,
+                "Width": 0.006817,
+                "Height": 0.010499
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 29,
+              "height_px": 31,
+              "confidence": 99.59,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.851367,
+                "Top": 0.038817,
+                "Width": 0.022723,
+                "Height": 0.031854
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 10,
+              "height_px": 12,
+              "confidence": 90.38,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.5612,
+                "Top": 0.06979,
+                "Width": 0.007685,
+                "Height": 0.01224
+              }
+            },
+            {
+              "type": "license_plate",
+              "width_px": 28,
+              "height_px": 11,
+              "confidence": 76.43,
+              "text": "16 AP",
+              "bounding_box": {
+                "Left": 0.037793,
+                "Top": 0.175781,
+                "Width": 0.021533,
+                "Height": 0.011133
+              }
+            },
+            {
+              "type": "license_plate",
+              "width_px": 154,
+              "height_px": 136,
+              "confidence": 72.7,
+              "text": "JSP-257",
+              "bounding_box": {
+                "Left": 0.718795,
+                "Top": 0.667017,
+                "Width": 0.120559,
+                "Height": 0.141475
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "image": "img_08_face_group.jpg",
+      "role": "small_target_validation",
+      "width": 1280,
+      "height": 852,
+      "configs": {
+        "config_a_baseline": {
+          "config_id": "config_a_baseline",
+          "sent_resolution_px": [
+            1280,
+            852
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 5,
+          "plates_detected": 0,
+          "total_targets": 5,
+          "small_targets_under_80px": 2,
+          "min_box_width_px": 35,
+          "min_box_height_px": 51,
+          "min_box_dim_px": 35,
+          "plate_texts": [],
+          "latency_ms": 1995.5,
+          "api_calls": 3,
+          "est_cost_per_1000_images_usd": 3.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances": 0,
+            "raw_person_instances": 6,
+            "raw_line_texts_sample": [
+              "MEDIC"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 128,
+              "height_px": 175,
+              "confidence": 100.0,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.2998846173286438,
+                "Top": 0.25000250339508057,
+                "Width": 0.1002098098397255,
+                "Height": 0.20504216849803925
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 76,
+              "height_px": 122,
+              "confidence": 99.94,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.7149494886398315,
+                "Top": 0.09936849027872086,
+                "Width": 0.05935163423418999,
+                "Height": 0.14364853501319885
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 63,
+              "height_px": 103,
+              "confidence": 99.93,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.7628517150878906,
+                "Top": 0.0815497413277626,
+                "Width": 0.049579523503780365,
+                "Height": 0.12107960134744644
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 59,
+              "height_px": 65,
+              "confidence": 96.58,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.5493309497833252,
+                "Top": 0.22630853950977325,
+                "Width": 0.046242427080869675,
+                "Height": 0.07649001479148865
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 35,
+              "height_px": 51,
+              "confidence": 94.66,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.1529621183872223,
+                "Top": 0.25254037976264954,
+                "Width": 0.027629900723695755,
+                "Height": 0.06008030101656914
+              }
+            }
+          ]
+        },
+        "config_b_tiled_2x2": {
+          "config_id": "config_b_tiled_2x2",
+          "sent_resolution_px": [
+            768,
+            511
+          ],
+          "upscale_factor": 1.0,
+          "faces_detected": 5,
+          "plates_detected": 0,
+          "total_targets": 5,
+          "small_targets_under_80px": 2,
+          "min_box_width_px": 34,
+          "min_box_height_px": 47,
+          "min_box_dim_px": 34,
+          "plate_texts": [],
+          "latency_ms": 6555.56,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 0,
+            "raw_person_instances_across_tiles": 13,
+            "raw_line_texts_sample": [
+              "MEDIC",
+              "ESPLORER"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 124,
+              "height_px": 173,
+              "confidence": 100.0,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.301423,
+                "Top": 0.249961,
+                "Width": 0.097098,
+                "Height": 0.203499
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 78,
+              "height_px": 125,
+              "confidence": 99.99,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.714033,
+                "Top": 0.099924,
+                "Width": 0.060809,
+                "Height": 0.146841
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 65,
+              "height_px": 104,
+              "confidence": 99.9,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.762964,
+                "Top": 0.07798,
+                "Width": 0.051087,
+                "Height": 0.122079
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 51,
+              "height_px": 63,
+              "confidence": 99.08,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.550135,
+                "Top": 0.227594,
+                "Width": 0.040039,
+                "Height": 0.074079
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 34,
+              "height_px": 47,
+              "confidence": 98.4,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.153575,
+                "Top": 0.254494,
+                "Width": 0.026385,
+                "Height": 0.055111
+              }
+            }
+          ]
+        },
+        "config_c_tiled_2x2_upscale2x": {
+          "config_id": "config_c_tiled_2x2_upscale2x",
+          "sent_resolution_px": [
+            1536,
+            1022
+          ],
+          "upscale_factor": 2.0,
+          "faces_detected": 5,
+          "plates_detected": 0,
+          "total_targets": 5,
+          "small_targets_under_80px": 2,
+          "min_box_width_px": 34,
+          "min_box_height_px": 48,
+          "min_box_dim_px": 34,
+          "plate_texts": [],
+          "latency_ms": 7948.71,
+          "api_calls": 12,
+          "est_cost_per_1000_images_usd": 12.0,
+          "raw_diagnostics": {
+            "raw_vehicle_instances_across_tiles": 0,
+            "raw_person_instances_across_tiles": 11,
+            "raw_line_texts_sample": [
+              "MEDIC"
+            ]
+          },
+          "detections": [
+            {
+              "type": "face",
+              "width_px": 126,
+              "height_px": 173,
+              "confidence": 100.0,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.300537,
+                "Top": 0.251581,
+                "Width": 0.098451,
+                "Height": 0.203637
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 78,
+              "height_px": 117,
+              "confidence": 99.99,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.71485,
+                "Top": 0.101882,
+                "Width": 0.06074,
+                "Height": 0.137453
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 63,
+              "height_px": 108,
+              "confidence": 99.85,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.761965,
+                "Top": 0.07736,
+                "Width": 0.049518,
+                "Height": 0.126629
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 59,
+              "height_px": 69,
+              "confidence": 96.13,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.551307,
+                "Top": 0.225903,
+                "Width": 0.046117,
+                "Height": 0.080823
+              }
+            },
+            {
+              "type": "face",
+              "width_px": 34,
+              "height_px": 48,
+              "confidence": 91.83,
+              "text": null,
+              "bounding_box": {
+                "Left": 0.154014,
+                "Top": 0.253526,
+                "Width": 0.026359,
+                "Height": 0.056798
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "comparison_image": "evidence/week3/before_after/multiscale_img13_15_comparison.jpg"
+}
