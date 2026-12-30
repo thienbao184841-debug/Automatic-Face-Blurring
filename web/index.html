@@ -1251,6 +1251,8 @@
         els.videoViewer.classList.remove("hidden");
         els.beforeVideo.src = item.source_url || "";
         els.afterVideo.src = item.output_url || "";
+        els.beforeVideo.load();
+        els.afterVideo.load();
         els.videoScrubber.value = "0";
         els.videoTimeLabel.textContent = "0.0s / 0.0s";
         const saved = item.rekognition_calls_saved_pct;

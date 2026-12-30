@@ -8,13 +8,23 @@
 
 ---
 
-## Thông Tin Video Demo (Cập nhật sau Phase 4.3)
+## Thông Tin Video Demo (Đã hoàn tất & Kiểm chứng – Phase 4.3)
 
-| Thông tin | Giá trị |
+| Thông tin | Giá trị đã kiểm chứng |
 | :--- | :--- |
-| **Link Video Demo (YouTube Unlisted / Google Drive)** | *(Sẽ cập nhật ngay sau khi hoàn tất quay & upload ở Phase 4.3)* |
-| **Thời lượng thực tế** | *(Sẽ điền sau khi kiểm chứng bằng `ffprobe`, đảm bảo ≤ 10:00)* |
-| **Tài khoản AWS minh họa** | Account ID `9818-8741-8173` — Region `us-east-1` (N. Virginia) |
+| **Tên tệp video** | `24110162-Trần Thiên Bảo_VidDemo.mp4` (`36.92 MB`) |
+| **Link xem công khai (Google Drive)** | https://drive.google.com/file/d/1Cl_RI0Kdd6bIAaLS_HNvMviZgQ1jPeLa/view?usp=sharing |
+| **Trạng thái chia sẻ** | Công khai (`Anyone with the link can view` — kiểm chứng HTTP `200`, không yêu cầu đăng nhập) |
+| **Thời lượng thực tế (`ffmpeg`)** | **`06:30`** (`00:06:29.93` — **đạt chuẩn ≤ 10:00**) |
+| **Chất lượng hình ảnh & âm thanh** | Video `1920×1080` Full HD (`H.264 Main`, `30 fps`, `yuv420p`) + Audio `AAC LC`, `48 kHz`, `stereo`, `192 kb/s` |
+| **Ngày quay live trên AWS** | `30/12/2026` — Account ID `9818-8741-8173`, Region `us-east-1` (N. Virginia) |
+
+### Mục lục nội dung đã trình bày trong Video Demo (`06:30`)
+1. **Phần 1 – Giới thiệu & Sơ đồ kiến trúc End-to-End:** Trình bày bài toán bảo vệ quyền riêng tư, kiến trúc 100% Serverless trên `us-east-1` dùng `LabRole`, luồng S3 Event → `trigger` → Step Functions → `image_processor` (8%) / `video_processor` (2 fps `-89.2%` API, 15%) → `api_viewer` Presigned URL → Web UI.
+2. **Phần 2 – Tour Hạ tầng CloudFormation & Bảo mật S3:** Trình diễn stack `face-blurring-phase1` (`UPDATE_COMPLETE`, **21 Resources, 21 Outputs**), lý do chuyển từ Terraform sang CloudFormation do SCP, S3 bucket bật đủ 4 cờ **Block all public access**, SSE-S3 `AES256`, Lifecycle `temp/` 1 ngày và Event prefix `input/`.
+3. **Phần 3 – Live Demo End-to-End (`web/index.html` ↔ Step Functions):** Upload trực tiếp ảnh `demo_live_car.jpg` qua Presigned PUT URL → xem Step Functions tự động kích hoạt Graph view xanh mượt (`ValidateAndRoute` → `RouteByMediaType` → `ProcessImage`) → kéo thanh trượt **Before / After Slider** trên mặt & biển số `JSP-257` → phát song song đồng bộ **Video Before / After** (`H.264`) → kiểm chứng ca lỗi `e2e_invalid.txt` qua nhánh `Catch / RecordFailure`.
+4. **Phần 4 – Giám sát CloudWatch & 2 Thực nghiệm định lượng:** Tour CloudWatch Dashboard `face-blurring-operations` (4 widgets) & 2 CloudWatch Alarms; trình bày kết quả **Multi-Scale (`img_13`–`15`, `img_16` = 0 FP, `img_09` bắt thêm biển nền xa `16 AP`)** và **RAM Benchmark (`512 / 1024 / 2048 MB`, Peak `122 MB`)**.
+5. **Phần 5 – Chi phí thực tế & Kế hoạch Destroy cuối khóa:** Hiển thị chi phí thực tế cả đợt trên AWS Console & Learner Lab (`~$1.5 / $50`), kế hoạch chạy `.\iac\destroy.ps1` ngay sau khi quay demo và hướng mở rộng Phase 2–3.
 
 ---
 

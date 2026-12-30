@@ -14,7 +14,7 @@
         </mxCell>
 
         <!-- AWS Cloud Boundary -->
-        <mxCell id="aws-cloud" value="AWS Cloud — CloudFormation Stack: face-blurring-phase1 (20 Resources, 21 Outputs | Region: us-east-1 | LabRole)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fillColor=#F8FAFC;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+        <mxCell id="aws-cloud" value="AWS Cloud — CloudFormation Stack: face-blurring-phase1 (21 Resources, 21 Outputs | Region: us-east-1 | LabRole)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fillColor=#F8FAFC;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
           <mxGeometry x="240" y="88" width="1220" height="790" as="geometry" />
         </mxCell>
 

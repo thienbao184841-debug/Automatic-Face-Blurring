@@ -38,3 +38,7 @@ credentials
 Thumbs.db
 .vscode/
 .idea/
+
+# Local presentation notes (do not push to GitHub)
+docs/demo_teleprompter.md
+test_data/images/demo_live_car.jpg

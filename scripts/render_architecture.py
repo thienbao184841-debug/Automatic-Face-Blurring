@@ -145,7 +145,7 @@ def main():
     ax.text(
         3.18,
         8.93,
-        "AWS Cloud — CloudFormation Stack: face-blurring-phase1 (20 Resources, 21 Outputs | us-east-1)",
+        "AWS Cloud — CloudFormation Stack: face-blurring-phase1 (21 Resources, 21 Outputs | us-east-1)",
         ha="left",
         va="top",
         fontsize=10.4,
