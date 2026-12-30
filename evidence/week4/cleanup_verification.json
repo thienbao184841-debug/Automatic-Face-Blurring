@@ -1,0 +1,27 @@
+{
+  "verified_at_utc": "2026-12-30T14:05:34.053263+00:00",
+  "account_id": "981887418173",
+  "region": "us-east-1",
+  "stack_name": "face-blurring-phase1",
+  "bucket_name": "face-blurring-media-24110162-2026",
+  "all_project_resources_cleaned": true,
+  "checks": {
+    "cloudformation_active_stacks": [],
+    "cloudformation_deleted_stacks": [
+      {
+        "stack_name": "face-blurring-phase1",
+        "stack_id": "arn:aws:cloudformation:us-east-1:981887418173:stack/face-blurring-phase1/fef5c4a0-f224-11f1-a649-0affdbdc2721",
+        "status": "DELETE_COMPLETE",
+        "deletion_time_utc": "2026-12-30T14:03:43.682000+00:00"
+      }
+    ],
+    "s3_media_bucket_exists": false,
+    "project_lambda_functions": [],
+    "project_step_functions": [],
+    "project_cloudwatch_dashboards": [],
+    "project_cloudwatch_alarms": [],
+    "project_cloudwatch_log_groups": [],
+    "ec2_instances": [],
+    "ebs_volumes": []
+  }
+}

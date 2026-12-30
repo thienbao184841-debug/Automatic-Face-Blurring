@@ -84,15 +84,15 @@ Write-Host "`n[3/3] Post-Destroy Cleanup Verification:" -ForegroundColor Cyan
 $StackExists = Test-AwsCliSuccess { aws cloudformation describe-stacks --region $Region --stack-name $StackName }
 $BucketExists = Test-AwsCliSuccess { aws s3api head-bucket --bucket $BucketName --region $Region }
 
-$RemainingLambdas = (aws lambda list-functions --region $Region `
-    --query "Functions[?starts_with(FunctionName, 'face-blurring-')].FunctionName" --output text).Trim()
-$RemainingSfn = (aws stepfunctions list-state-machines --region $Region `
-    --query "stateMachines[?name=='face-blurring-pipeline'].stateMachineArn" --output text).Trim()
-$RemainingAlarms = (aws cloudwatch describe-alarms --region $Region `
-    --alarm-name-prefix "face-blurring-" --query "MetricAlarms[].AlarmName" --output text).Trim()
-$RunningEc2 = (aws ec2 describe-instances --region $Region `
+$RemainingLambdas = ((aws lambda list-functions --region $Region `
+    --query "Functions[?starts_with(FunctionName, 'face-blurring-')].FunctionName" --output text) -join " ").Trim()
+$RemainingSfn = ((aws stepfunctions list-state-machines --region $Region `
+    --query "stateMachines[?name=='face-blurring-pipeline'].stateMachineArn" --output text) -join " ").Trim()
+$RemainingAlarms = ((aws cloudwatch describe-alarms --region $Region `
+    --alarm-name-prefix "face-blurring-" --query "MetricAlarms[].AlarmName" --output text) -join " ").Trim()
+$RunningEc2 = ((aws ec2 describe-instances --region $Region `
     --filters "Name=instance-state-name,Values=running,pending" `
-    --query "Reservations[].Instances[].InstanceId" --output text).Trim()
+    --query "Reservations[].Instances[].InstanceId" --output text) -join " ").Trim()
 
 Write-Host ("  CloudFormation Stack Active : {0}" -f ($(if ($StackExists) { "STILL EXISTS" } else { "DELETED (OK)" })))
 Write-Host ("  S3 Media Bucket Exists      : {0}" -f ($(if ($BucketExists) { "STILL EXISTS" } else { "DELETED (OK)" })))
